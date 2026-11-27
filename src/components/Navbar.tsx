@@ -31,7 +31,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-7 text-[15px] text-stone-800 lg:flex">
+        <nav className="hidden items-center gap-5 text-[17px] text-stone-800 lg:flex xl:gap-7 xl:text-[18px]">
           <Link
             href="/"
             className={`pb-0.5 transition hover:text-stone-950 ${
@@ -229,7 +229,7 @@ export default function Navbar() {
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="border-t border-stone-300 bg-[#f5f4f2] px-6 py-5 lg:hidden">
-          <div className="flex flex-col space-y-3 text-base text-stone-900">
+          <div className="flex flex-col space-y-3 text-lg text-stone-900">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
