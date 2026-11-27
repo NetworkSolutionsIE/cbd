@@ -5,7 +5,7 @@ import { getPoems } from "@/lib/content";
 export const metadata = {
   title: "Poems — Clodagh Beresford Dunne",
   description:
-    "Repository of 19 published poems by award-winning Irish poet Clodagh Beresford Dunne, including Irish Poem of the Year 'Seven Sugar Cubes', 'Ford Galaxy', 'Cordgrass', and 'One Hazard of a Messy Home'.",
+    "Repository of 21 published poems by award-winning Irish poet Clodagh Beresford Dunne, including Irish Poem of the Year 'Seven Sugar Cubes', 'Ford Galaxy', 'Cordgrass', and 'One Hazard of a Messy Home'.",
 };
 
 export default function PoemsIndexPage() {

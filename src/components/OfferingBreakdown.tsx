@@ -117,9 +117,9 @@ export default function OfferingBreakdown({ item }: { item: OfferingItem }) {
                 </span>
               </div>
 
-              {/* Open Book & Autumn Leaves Emblem */}
+              {/* Emblem Image (e.g. Bríd Kenneally mackerel painting) */}
               {item.advert.emblemImage && (
-                <div className="my-5 flex justify-center">
+                <div className="my-5 flex flex-col items-center">
                   <div className="overflow-hidden rounded-xs border border-black/10 shadow-sm">
                     <img
                       src={item.advert.emblemImage}
@@ -127,6 +127,23 @@ export default function OfferingBreakdown({ item }: { item: OfferingItem }) {
                       className="h-44 w-44 object-cover"
                     />
                   </div>
+                  {item.advert.emblemCredit && (
+                    <p
+                      className={`mt-1.5 text-[11px] italic ${
+                        isDarkPoster ? "text-stone-300" : "text-stone-500"
+                      }`}
+                    >
+                      Artwork:{" "}
+                      <a
+                        href="https://www.facebook.com/bridkenneallyartist/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:opacity-80"
+                      >
+                        {item.advert.emblemCredit}
+                      </a>
+                    </p>
+                  )}
                 </div>
               )}
 

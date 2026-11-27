@@ -36,6 +36,54 @@
     "originalImage": "/images/poems/seven-sugar-cubes.png"
   },
   {
+    "id": "disciple",
+    "slug": "disciple",
+    "title": "Disciple",
+    "subtitle": "Published in New York by The Woven Tale Press",
+    "featured": true,
+    "epigraph": "",
+    "layout": "standard",
+    "stanzas": [
+      [
+        "Of all the things that lay still in your father’s tool shed after you learned he died, it was his blue rope that hurt the most—a thick, stained and fraying blue rope on which you knew the skin cells from his hands still remained, from which you could recall him using the loose clench of his left fist as a fleshy tube through which to pull its strands, disregarding its friction, never faltering in his task to tie the blue tightly onto the back of a filled trailer or onto the front hitch hook of a stranger’s broken down car, or around the trunk of a tree he intended to fell or around his own trunk if he was climbing to a particularly risky height. On occasion he would stand in his waders, thigh high in the tide at Barnawee Bridge and feed his blue rope through the handle of an empty plastic mackerel crate, hurling it out into the sea to remove the remaining fish scales. He would then draw the rope with the drag of its tethered crate back in through the washing rapids and, upon its return, scrub it with the bare and weathered palms of his huge and honest hands. Unleashing crate after crate he would work immersed until the ritual was complete. And all the while you, the seven-year-old child in the warm front seat of the parked red Cortina, would look on, content in the knowledge that your father was unbreakable."
+      ]
+    ],
+    "publication": "This poem was first published in THE WOVEN TALE PRESS (New York), 2026.",
+    "externalUrl": "",
+    "description": "A prose poem about grief, memory and a father’s blue rope.",
+    "originalImage": "/images/poems/disciple.jpg"
+  },
+  {
+    "id": "two-racehorses",
+    "slug": "two-racehorses",
+    "title": "Two Racehorses",
+    "subtitle": "Published in New York by The Woven Tale Press",
+    "featured": true,
+    "epigraph": "",
+    "layout": "standard",
+    "stanzas": [
+      [
+        "Almost a decade after it was placed",
+        "in the pocket of his old coat that still hangs",
+        "in the shed, you find your father’s crumpled",
+        "yellow betting slip, the faint imprint",
+        "of his heavy handwriting an instruction",
+        "for a <em>€5 Each Way Double.</em>"
+      ],
+      [
+        "His first horse, <em>Jazz Messenger</em>",
+        "instantly syncopates within you a ragtime energy",
+        "and the incoming gallop of a posthumous dispatch.",
+        "His second selection is <em>Marhaba Million</em>,",
+        "Arabic for <em>A Million Hellos.</em>"
+      ]
+    ],
+    "publication": "This poem was first published in THE WOVEN TALE PRESS (New York), 2026.",
+    "externalUrl": "",
+    "description": "A father’s betting slip, found a decade on, and the messages it carries.",
+    "originalImage": "/images/poems/two-racehorses.jpg"
+  },
+  {
     "id": "ford-galaxy",
     "slug": "ford-galaxy",
     "title": "Ford Galaxy",
@@ -872,4 +920,3 @@
     "originalImage": "/images/poems/the-radiographer.png"
   }
 ]
-

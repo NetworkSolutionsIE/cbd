@@ -4,7 +4,7 @@
   "email": "clodaghberesford@yahoo.com",
   "workshopEmail": "clodaghberesford@yahoo.com",
   "phone": "086 8629283",
-  "location": "Colligan, Dungarvan, Co. Waterford, Ireland (X35 YC66)",
+  "location": "Dungarvan, Co. Waterford, Ireland",
   "social": {
     "instagram": "https://www.instagram.com/clodaghberesforddunnepoetry",
     "facebook": "https://www.facebook.com/clodaghberesforddunnepoetry",
@@ -115,6 +115,18 @@
       "caption": "Bloomsday, 2019 — Clodagh Beresford Dunne in conversation with President of Ireland, Michael D. Higgins."
     },
     {
+      "id": "pugin-room-lismore-castle",
+      "src": "/images/gallery/pugin-room-lismore-castle.jpg",
+      "title": "The Pugin Room, Lismore Castle — Waterford Festival of Food Gala",
+      "caption": "The Pugin Room at Lismore Castle, where Clodagh delivered a commissioned poem at the Waterford Festival of Food gala dinner on 14 April 2023, marking Paul and Máire Flynn’s (The Tannery restaurant) 25+ year contribution to the international food scene."
+    },
+    {
+      "id": "irish-country-magazine",
+      "src": "/press/irish-country-magazine-cover.jpg",
+      "title": "Irish Country Magazine — November 2026",
+      "caption": "Clodagh features in “Painter & Poet” in the November 2026 issue of Irish Country Magazine."
+    },
+    {
       "id": "awp-washington",
       "src": "/images/gallery/awp-washington.jpg",
       "title": "AWP Book Fair Poetry Reading, Washington DC",
@@ -183,22 +195,53 @@
   ],
   "newsEvents": [
     {
+      "id": "irish-country-magazine-nov-2026",
+      "date": "November 2026",
+      "category": "In the Press",
+      "title": "Featured in Irish Country Magazine — “Painter & Poet”",
+      "location": "Irish Country Magazine",
+      "summary": "Clodagh features in the November 2026 issue of Irish Country Magazine in “Painter & Poet”, which profiles Irish people blazing a trail in the arts, alongside her poem ‘Chocolate Advent Calendar’.",
+      "ctaText": "Read the Feature (PDF)",
+      "ctaLink": "/press/irish-country-magazine-nov-2026.pdf",
+      "image": "/press/irish-country-magazine-nov-2026.jpg"
+    },
+    {
+      "id": "jan-2027-morning-workshops",
+      "date": "Tuesdays 12, 19 & 26 January and 2 February 2027",
+      "category": "Writing Workshops",
+      "title": "Morning Generative Writing Workshops (Beginner to Intermediate)",
+      "location": "Dungarvan, Co. Waterford (venue to be confirmed)",
+      "summary": "Four in-person Tuesday mornings, 10:00 am – 1:00 pm. €180 for the four-week block — early bird €160 until 2 January 2027 (or €45 per session). Tea and coffee included.",
+      "ctaText": "Enquire / Book",
+      "ctaLink": "/work-with-me/poetry-workshops#january-morning-writing-workshops"
+    },
+    {
       "id": "jan-2027-workshop",
       "date": "Saturday 23rd OR Sunday 24th January, 2027",
       "category": "Poetry Workshop",
       "title": "Full Day Poetry Workshop: “Titles & Opening Lines”",
-      "location": "Colligan Falls, Dungarvan, Co. Waterford (X35 YC66)",
+      "location": "Dungarvan, Co. Waterford (venue details on booking)",
       "summary": "An intensive intermediate/advanced full-day poetry workshop (9:30 am – 5:00 pm) examining the titles and opening lines of 20 contemporary poems, workshopping 2 poems per participant, plus 200-word written follow-up feedback. Group strictly capped at 7 participants (€150 pp, lunch included).",
       "ctaText": "View Workshop & Book",
       "ctaLink": "/work-with-me/poetry-workshops"
+    },
+    {
+      "id": "woven-tale-press-2026",
+      "date": "2026",
+      "category": "Publication",
+      "title": "‘Disciple’ and ‘Two Racehorses’ Published in New York",
+      "location": "The Woven Tale Press, New York",
+      "summary": "Two new poems, ‘Disciple’ and ‘Two Racehorses’, have been published in New York by The Woven Tale Press.",
+      "ctaText": "Read ‘Disciple’",
+      "ctaLink": "/poems/disciple"
     },
     {
       "id": "feb-2027-retreat",
       "date": "Saturday 6th February, 2027",
       "category": "Adult Retreat",
       "title": "Creative Writing Full-Day Retreat",
-      "location": "Colligan Falls, Dungarvan, Co. Waterford (X35 YC66)",
-      "summary": "The next full-day creative writing retreat: guided writing prompts, close reading and supportive feedback in a small group, with lunch included (€150 pp).",
+      "location": "Dungarvan, Co. Waterford (venue details on booking)",
+      "summary": "The next full-day creative writing retreat (9:30 am – 6:00 pm): guided writing prompts, close reading and supportive feedback in a small group, with lunch included. €300 pp — early bird €280 until 6 January 2027.",
       "ctaText": "Enquire / Book",
       "ctaLink": "/work-with-me/adult-courses-retreats"
     },
@@ -232,5 +275,70 @@
       "ctaText": "Read the Poem",
       "ctaLink": "/poems/at-the-kings-coronation"
     }
-  ]
+  ],
+  "teachingEndorsements": {
+    "heading": "Teaching Endorsements",
+    "intro": "Thank-you cards from university students in Virginia, USA, following a lecture series given by Clodagh.",
+    "images": [
+      {
+        "src": "/images/endorsements/virginia-students-1.jpg",
+        "caption": "Thank-you card from Virginia university students"
+      },
+      {
+        "src": "/images/endorsements/virginia-students-2.jpg",
+        "caption": "Thank-you card from Virginia university students"
+      },
+      {
+        "src": "/images/endorsements/virginia-students-3.jpg",
+        "caption": "Thank-you card from Virginia university students"
+      }
+    ]
+  },
+  "artwork": {
+    "artist": "Bríd Kenneally",
+    "link": "https://www.facebook.com/bridkenneallyartist/",
+    "bio": "Bríd Kenneally is an Irish seascape and landscape artist who lives in her native An Rinn, Dungarvan.",
+    "pieces": [
+      {
+        "src": "/images/artwork/brid-kenneally-01.jpg",
+        "title": "Winter street"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-02.jpg",
+        "title": "Harbour with daisies"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-03.jpg",
+        "title": "Harbour reflections"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-04.jpg",
+        "title": "Rocky coastline"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-05.jpg",
+        "title": "Evening walk on the strand"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-06.jpg",
+        "title": "Winter shore"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-07.jpg",
+        "title": "Fishing boats at sunset"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-08.jpg",
+        "title": "Sunset over the rocks"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-09.jpg",
+        "title": "Boats at rest"
+      },
+      {
+        "src": "/images/artwork/brid-kenneally-10.jpg",
+        "title": "Harbour boats"
+      }
+    ]
+  }
 }

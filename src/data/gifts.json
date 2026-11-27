@@ -11,7 +11,7 @@
         "id": "framed-seven-sugar-cubes",
         "title": "‘Seven Sugar Cubes’ — Framed Signed Limited Edition",
         "subtitle": "Irish Book Awards — Irish Poem of the Year Winner",
-        "price": "€145",
+        "price": "€155",
         "edition": "Signed & Numbered Limited Edition • Bespoke Hardwood Frame",
         "description": "An archival fine-art presentation of ‘Seven Sugar Cubes’ (voted Irish Poem of the Year at the Irish Book Awards), typeset in classic left-aligned literary serif and signed by the poet.",
         "features": [
@@ -23,13 +23,13 @@
         "poemPreview": "“...drive the winter miles to your / father’s field, where you know his horses will run to / the rattle, like dice, of seven sugar cubes.”",
         "poemSlug": "seven-sugar-cubes",
         "inStock": false,
-        "statusLabel": "Sold out at the moment"
+        "statusLabel": "Sold out"
       },
       {
         "id": "framed-the-bulbs-he-planted",
         "title": "‘The Bulbs He Planted’ — Framed Signed Limited Edition",
         "subtitle": "First Published in The High Window",
-        "price": "€125",
+        "price": "€155",
         "edition": "Signed & Numbered Limited Edition • Bespoke Hardwood Frame",
         "description": "A deeply moving gift of remembrance and consolation (‘When in June his alliums / surprise you from the soil... Now the triumphant globes / link this earth to heaven’), hand-signed and framed to gallery standard.",
         "features": [
@@ -40,24 +40,26 @@
         ],
         "poemPreview": "“When in June his alliums / surprise you from the soil / it’s as if the spheres / are suspended from above...”",
         "poemSlug": "the-bulbs-he-planted",
-        "inStock": true
+        "inStock": false,
+        "statusLabel": "Sold out"
       },
       {
         "id": "framed-custom-choice",
         "title": "Your Choice of Poem — Framed Signed Limited Edition",
         "subtitle": "Any Published Poem from the Repository",
-        "price": "€135",
+        "price": "€155",
         "edition": "Custom Bespoke Framed Edition • Signed by the Poet",
         "description": "Select any poem from Clodagh’s published work—including ‘Ford Galaxy’, ‘Cordgrass’, ‘Brother’, ‘Chocolate Advent Calendar’, ‘Morning With Four Children’, or ‘At The Wall Near The Road’—to be archivals-printed, hand-signed, and framed to order.",
         "features": [
-          "Choose any of the 19 poems in the online repository",
+          "Choose any of the 21 poems in the online repository",
           "Set in Clodagh’s exact authorial typography and stanza layout",
           "Hand-signed by Clodagh Beresford Dunne",
           "Bespoke framing included"
         ],
         "poemPreview": "Select your favourite poem when ordering and include any personal dedication instructions.",
         "poemSlug": "ford-galaxy",
-        "inStock": true
+        "inStock": false,
+        "statusLabel": "Sold out"
       }
     ]
   },
@@ -90,7 +92,7 @@
         "id": "broadside-cordgrass-or-choice",
         "title": "Signed Poetry Broadside — Your Choice of Poem",
         "subtitle": "‘Cordgrass’, ‘Ford Galaxy’, ‘One Hazard of a Messy Home’ & More",
-        "price": "€60",
+        "price": "€65",
         "edition": "Hand-Signed Archival Broadside",
         "description": "Order an unframed, hand-signed broadside of any poem from Clodagh’s collection—preserving the exact visual and spatial typography of works like ‘Cordgrass’, ‘Ford Galaxy’, and ‘One Hazard of a Messy Home’.",
         "features": [
@@ -117,11 +119,26 @@
         "id": "gift-token-full-day-retreat",
         "title": "Full-Day Retreat Gift Token",
         "subtitle": "Covers 1 Full-Day Creative Writing Retreat Place (Lunch Included)",
-        "price": "€150.00",
+        "price": "€300",
         "edition": "Presentation Gift Voucher (Posted or Digital PDF)",
-        "description": "Treat a writer in your life to a full-day creative writing retreat with Clodagh at Colligan Falls, Co. Waterford, including refreshments and home-cooked lunch.",
+        "description": "Treat a writer in your life to a full-day creative writing retreat with Clodagh near Dungarvan, Co. Waterford, including refreshments and home-cooked lunch.",
         "features": [
           "Redeemable against a Full-Day Creative Writing Retreat",
+          "Valid for 24 months from date of issue",
+          "Sent as a hand-signed card by post or instant printable PDF"
+        ],
+        "poemPreview": "“I write words – and help others find theirs.”",
+        "inStock": true
+      },
+      {
+        "id": "gift-token-start-to-write",
+        "title": "“Start to Write” Course Gift Token",
+        "subtitle": "Covers 1 Place on the 1½-Day “Start to Write” Creative Writing Course",
+        "price": "€500",
+        "edition": "Presentation Gift Voucher (Posted or Digital PDF)",
+        "description": "The perfect gift for someone who wants to start writing: a place on Clodagh’s 1½-day “Start to Write” course, with a toolbox of what they need to take themselves seriously as a writer.",
+        "features": [
+          "Redeemable against the “Start to Write” Creative Writing Course",
           "Valid for 24 months from date of issue",
           "Sent as a hand-signed card by post or instant printable PDF"
         ],
@@ -134,7 +151,7 @@
         "subtitle": "Covers 1 Full-Day Poetry Workshop Place (Lunch Included)",
         "price": "€150",
         "edition": "Presentation Gift Voucher (Posted or Digital PDF)",
-        "description": "Treat a poetry lover in your life to a full-day poetry workshop with Clodagh at Colligan Falls, Co. Waterford, including refreshments, lunch, and written follow-up feedback.",
+        "description": "Treat a poetry lover in your life to a full-day poetry workshop with Clodagh at Co. Waterford, including refreshments, lunch, and written follow-up feedback.",
         "features": [
           "Redeemable against a Full-Day Poetry Workshop",
           "Valid for 24 months from date of issue",

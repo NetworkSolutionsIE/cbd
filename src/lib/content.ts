@@ -32,11 +32,13 @@ export interface AdvertCard {
   notes: string;
   bookingContact: string;
   emblemImage?: string;
+  emblemCredit?: string;
 }
 
 export interface OfferingPhoto {
   src: string;
   caption: string;
+  credit?: string;
 }
 
 export interface OfferingTestimonial {

@@ -249,7 +249,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="py-1 font-medium"
             >
-              Poems (All 19 Published Works)
+              Poems (All 21 Published Works)
             </Link>
 
             <div className="border-t border-stone-300/70 pt-3">

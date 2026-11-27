@@ -45,6 +45,54 @@ export default function GalleryPage() {
             </figure>
           ))}
         </div>
+
+        {/* Featured Artwork by Bríd Kenneally */}
+        {site.artwork && (
+          <section className="mt-20 border-t border-stone-300 pt-14">
+            <div className="mx-auto max-w-2xl text-center">
+              <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+                Artwork &amp; Acknowledgements
+              </span>
+              <h2 className="mt-2 text-3xl font-semibold text-stone-950 sm:text-4xl">
+                Seascapes &amp; Landscapes by {site.artwork.artist}
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-stone-700">
+                {site.artwork.bio}
+              </p>
+              <a
+                href={site.artwork.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38] underline underline-offset-4 hover:text-stone-950"
+              >
+                Visit {site.artwork.artist} on Facebook →
+              </a>
+            </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5">
+              {site.artwork.pieces.map((piece, idx) => (
+                <figure
+                  key={idx}
+                  className="group overflow-hidden rounded-sm border border-stone-300 bg-white shadow-xs"
+                >
+                  <div className="aspect-square overflow-hidden bg-stone-100">
+                    <img
+                      src={piece.src}
+                      alt={`${piece.title} by ${site.artwork.artist}`}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                  <figcaption className="p-2.5 text-center text-xs text-stone-700">
+                    <span className="font-medium">{piece.title}</span>
+                    <span className="block text-[11px] italic text-stone-500">
+                      {site.artwork.artist}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

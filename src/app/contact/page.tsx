@@ -338,11 +338,11 @@ function ContactFormContent() {
             </button>
           </form>
 
-          {/* Map Embed for Colligan / Dungarvan, Co. Waterford */}
+          {/* Map Embed for Dungarvan, Co. Waterford */}
           <div className="overflow-hidden rounded-sm border border-stone-300 shadow-xs">
             <iframe
-              title="Colligan, Dungarvan, Co. Waterford Map"
-              src="https://www.google.com/maps?q=Colligan,+Dungarvan,+Co.+Waterford,+Ireland&output=embed"
+              title="Dungarvan, Co. Waterford Map"
+              src="https://www.google.com/maps?q=Dungarvan,+Co.+Waterford,+Ireland&output=embed"
               className="h-56 w-full border-0"
               loading="lazy"
             />

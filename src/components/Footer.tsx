@@ -47,7 +47,7 @@ export default function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-stone-700">
               <li>
                 <Link href="/poems" className="hover:text-stone-950 hover:underline">
-                  Published Poems (19)
+                  Published Poems (21)
                 </Link>
               </li>
               <li>

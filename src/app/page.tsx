@@ -105,6 +105,55 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* IN THE PRESS — IRISH COUNTRY MAGAZINE */}
+      <section className="mx-auto max-w-6xl px-6 pt-14 lg:px-10">
+        <div className="flex flex-col items-center gap-6 rounded-sm border border-stone-300/90 bg-white/95 p-6 shadow-sm sm:flex-row sm:p-8">
+          <a
+            href="/press/irish-country-magazine-nov-2026.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-36 shrink-0 overflow-hidden rounded-xs border border-stone-200 shadow-xs transition hover:opacity-90"
+          >
+            <img
+              src="/press/irish-country-magazine-nov-2026.jpg"
+              alt="Clodagh Beresford Dunne in Irish Country Magazine, November 2026"
+              className="h-auto w-full object-cover"
+            />
+          </a>
+          <div className="flex-1 text-center sm:text-left">
+            <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+              In the Press • Irish Country Magazine (November 2026)
+            </span>
+            <h2 className="mt-1 text-2xl font-semibold text-stone-950 sm:text-3xl">
+              Featured in “Painter &amp; Poet”
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-700 sm:text-base">
+              Read the November 2026 <em>Irish Country Magazine</em> feature
+              profiling Clodagh Beresford Dunne alongside her poem{" "}
+              <em>“Chocolate Advent Calendar”</em> and upcoming{" "}
+              <em>Writing for Wellbeing</em> courses.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
+              <a
+                href="/press/irish-country-magazine-nov-2026.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#9a7b38]"
+              >
+                <span>Read Article (PDF)</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+              <Link
+                href="/work-with-me/adult-courses-retreats#writing-for-wellbeing"
+                className="inline-flex items-center gap-2 rounded-full border border-stone-400 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-stone-800 transition hover:border-stone-900"
+              >
+                <span>Writing for Wellbeing (Spring 2027)</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* WORK WITH ME SHOWCASE (All 8 Categories + Featured Upcoming Adverts) */}
       <section className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
         <div className="flex flex-col items-start justify-between gap-4 border-b border-stone-300 pb-6 sm:flex-row sm:items-end">
@@ -170,7 +219,7 @@ export default function HomePage() {
               href="/poems"
               className="inline-flex items-center gap-2 rounded-full border border-stone-900 px-6 py-2.5 font-sans text-xs font-bold uppercase tracking-widest text-stone-900 transition hover:bg-stone-900 hover:text-white"
             >
-              <span>Read All 19 Poems</span>
+              <span>Read All 21 Poems</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

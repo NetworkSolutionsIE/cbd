@@ -37,7 +37,7 @@ export default async function PoemDetailPage({
           className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-stone-700 transition hover:text-stone-950"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to All 19 Poems</span>
+          <span>Back to All 21 Poems</span>
         </Link>
 
         <Link

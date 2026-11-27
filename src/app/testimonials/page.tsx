@@ -37,6 +37,43 @@ export default function TestimonialsPage() {
           </div>
         ))}
       </div>
+
+      {/* Teaching Endorsements — Virginia University Students */}
+      {site.teachingEndorsements && (
+        <section className="mt-20 border-t border-stone-300 pt-14">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+              University Lectures &amp; Teaching
+            </span>
+            <h2 className="mt-2 text-3xl font-semibold text-stone-950 sm:text-4xl">
+              {site.teachingEndorsements.heading}
+            </h2>
+            <p className="mt-3 text-base text-stone-700">
+              {site.teachingEndorsements.intro}
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {site.teachingEndorsements.images.map((img, idx) => (
+              <figure
+                key={idx}
+                className="overflow-hidden rounded-sm border border-stone-300 bg-white shadow-sm"
+              >
+                <div className="aspect-3/4 overflow-hidden bg-stone-100">
+                  <img
+                    src={img.src}
+                    alt={img.caption}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <figcaption className="p-4 text-center text-xs italic text-stone-600">
+                  {img.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
