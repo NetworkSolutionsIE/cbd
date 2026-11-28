@@ -107,6 +107,35 @@ export default function AdminStudioPage() {
     }
   }, []);
 
+  const fetchCmsContent = useCallback(async () => {
+    try {
+      const [offeringsRes, giftsRes, poemsRes, siteRes] = await Promise.all([
+        fetch("/api/content?type=offerings"),
+        fetch("/api/content?type=gifts"),
+        fetch("/api/content?type=poems"),
+        fetch("/api/content?type=site"),
+      ]);
+      if (offeringsRes.ok) {
+        const data = await offeringsRes.json();
+        if (Array.isArray(data) && data.length > 0) setOfferings(data);
+      }
+      if (giftsRes.ok) {
+        const data = await giftsRes.json();
+        if (Array.isArray(data) && data.length > 0) setGifts(data);
+      }
+      if (poemsRes.ok) {
+        const data = await poemsRes.json();
+        if (Array.isArray(data) && data.length > 0) setPoems(data);
+      }
+      if (siteRes.ok) {
+        const data = await siteRes.json();
+        if (data && typeof data === "object") setSite(data);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   useEffect(() => {
     async function checkSession() {
       try {
@@ -118,6 +147,7 @@ export default function AdminStudioPage() {
             setAdminEmail(data.email || "clodaghberesford@yahoo.com");
             fetchSubmissions();
             fetchOrders();
+            fetchCmsContent();
           }
         }
       } catch {
@@ -127,7 +157,7 @@ export default function AdminStudioPage() {
       }
     }
     checkSession();
-  }, [fetchSubmissions, fetchOrders]);
+  }, [fetchSubmissions, fetchOrders, fetchCmsContent]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,6 +182,7 @@ export default function AdminStudioPage() {
       setLoginPassword("");
       fetchSubmissions();
       fetchOrders();
+      fetchCmsContent();
     } catch {
       setLoginError("Could not sign in. Please try again.");
     } finally {
@@ -224,7 +255,8 @@ export default function AdminStudioPage() {
       const json = await res.json();
       if (res.ok) {
         setStatusMessage(
-          `Saved ${type}.json! Refresh any page to see your updates live.`
+          json.message ||
+            `Saved ${type} to Convex backend database! Refresh any page to see your updates live.`
         );
       } else {
         setStatusMessage(json.error || "Could not save file.");

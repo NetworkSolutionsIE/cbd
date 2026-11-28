@@ -9,6 +9,7 @@
  */
 
 import type * as adminGuard from "../adminGuard.js";
+import type * as content from "../content.js";
 import type * as orders from "../orders.js";
 import type * as submissions from "../submissions.js";
 
@@ -20,6 +21,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   adminGuard: typeof adminGuard;
+  content: typeof content;
   orders: typeof orders;
   submissions: typeof submissions;
 }>;

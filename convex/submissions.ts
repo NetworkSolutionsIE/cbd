@@ -150,7 +150,7 @@ export const sendEmailNotification = internalAction({
 
     const fromAddress =
       process.env.RESEND_FROM_EMAIL ||
-      "Clodagh Beresford Dunne Website <onboarding@resend.dev>";
+      "Clodagh Beresford Dunne <hello@clodaghberesford.ie>";
 
     const esc = (s: string) =>
       s

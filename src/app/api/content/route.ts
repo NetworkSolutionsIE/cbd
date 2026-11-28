@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import { ConvexHttpClient } from "convex/browser";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
+import { adminKey } from "@/lib/convexAdmin";
+import { api } from "../../../../convex/_generated/api";
 
 const ALLOWED_FILES = ["poems", "offerings", "gifts", "site"] as const;
 type AllowedFile = (typeof ALLOWED_FILES)[number];
+
+function getConvexClient(): ConvexHttpClient | null {
+  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
+  if (!url) return null;
+  return new ConvexHttpClient(url);
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -14,6 +23,37 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid content type" }, { status: 400 });
   }
 
+  // 1. Try fetching live data from Convex
+  try {
+    const convex = getConvexClient();
+    if (convex) {
+      if (type === "poems") {
+        const items = await convex.query(api.content.getPoems, {});
+        if (Array.isArray(items) && items.length > 0) {
+          return NextResponse.json(items);
+        }
+      } else if (type === "offerings") {
+        const items = await convex.query(api.content.getOfferings, {});
+        if (Array.isArray(items) && items.length > 0) {
+          return NextResponse.json(items);
+        }
+      } else if (type === "gifts") {
+        const items = await convex.query(api.content.getGifts, {});
+        if (Array.isArray(items) && items.length > 0) {
+          return NextResponse.json(items);
+        }
+      } else if (type === "site") {
+        const data = await convex.query(api.content.getSiteData, {});
+        if (data && typeof data === "object") {
+          return NextResponse.json(data);
+        }
+      }
+    }
+  } catch (convexErr) {
+    console.warn("Could not read from Convex, falling back to local file:", convexErr);
+  }
+
+  // 2. Fallback to local JSON files
   try {
     const filePath = path.join(process.cwd(), "src", "data", `${type}.json`);
     const raw = await fs.readFile(filePath, "utf-8");
@@ -43,22 +83,74 @@ export async function POST(request: Request) {
       );
     }
 
-    const filePath = path.join(process.cwd(), "src", "data", `${type}.json`);
-    await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
+    let convexSaved = false;
+    let convexError: string | null = null;
+
+    // 1. Save to Convex
+    const convex = getConvexClient();
+    const key = adminKey();
+    if (convex && key) {
+      try {
+        if (type === "poems") {
+          await convex.mutation(api.content.savePoems, {
+            adminKey: key,
+            items: data as any,
+          });
+        } else if (type === "offerings") {
+          await convex.mutation(api.content.saveOfferings, {
+            adminKey: key,
+            items: data as any,
+          });
+        } else if (type === "gifts") {
+          await convex.mutation(api.content.saveGifts, {
+            adminKey: key,
+            items: data as any,
+          });
+        } else if (type === "site") {
+          await convex.mutation(api.content.saveSiteData, {
+            adminKey: key,
+            data,
+          });
+        }
+        convexSaved = true;
+      } catch (err) {
+        convexError = String(err);
+        console.error("Failed to save content to Convex:", err);
+      }
+    }
+
+    // 2. Also try writing to disk (for local development and static build sync)
+    let diskSaved = false;
+    try {
+      const filePath = path.join(process.cwd(), "src", "data", `${type}.json`);
+      await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
+      diskSaved = true;
+    } catch {
+      // Ignored on serverless/read-only filesystem
+    }
+
+    if (!convexSaved && !diskSaved) {
+      return NextResponse.json(
+        {
+          error: "Could not save content to Convex or local disk.",
+          details: convexError,
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,
-      message: `Saved ${type}.json successfully.`,
+      convexSaved,
+      diskSaved,
+      message: `Saved ${type} successfully to ${convexSaved ? "Convex backend" : ""}${
+        convexSaved && diskSaved ? " and " : ""
+      }${diskSaved ? "local disk" : ""}.`,
     });
   } catch (err) {
     return NextResponse.json(
-      {
-        error:
-          "Could not write to disk (if hosted on a read-only serverless environment, use the Download JSON button).",
-        details: String(err),
-      },
+      { error: "Error processing content update", details: String(err) },
       { status: 500 }
     );
   }
 }
-
