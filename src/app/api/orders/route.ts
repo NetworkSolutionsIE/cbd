@@ -72,7 +72,6 @@ export async function POST(request: Request) {
       poemChoice,
       dedicationNotes,
       paymentMethod = "paypal_standard",
-      status = "pending_payment",
       paypalOrderId,
     } = body as {
       itemId: string;
@@ -87,7 +86,6 @@ export async function POST(request: Request) {
       poemChoice?: string;
       dedicationNotes?: string;
       paymentMethod?: "paypal_sdk" | "paypal_standard";
-      status?: "pending_payment" | "paid" | "fulfilled" | "cancelled";
       paypalOrderId?: string;
     };
 
@@ -105,67 +103,41 @@ export async function POST(request: Request) {
     }
 
     const site = getSiteData();
-    const paypalReceiverEmail =
+    let paypalReceiverEmail =
       process.env.NEXT_PUBLIC_PAYPAL_BUSINESS_EMAIL ||
       site.email ||
       "clodaghberesford@yahoo.com";
 
     const qty = Math.max(1, Number(quantity) || 1);
     const unit = Math.max(1, Number(unitPriceEur) || 0);
-    const totalEur = Math.round(unit * qty * 100) / 100;
+    let totalEur = Math.round(unit * qty * 100) / 100;
 
     const convex = getConvexClient();
-    let orderId = `ord-${Date.now()}`;
-
-    if (convex) {
-      const createdId = await convex.mutation(api.orders.create, {
-        itemId,
-        itemTitle,
-        itemType,
-        unitPriceEur: unit,
-        quantity: qty,
-        totalEur,
-        customerName,
-        customerEmail,
-        customerPhone: customerPhone || undefined,
-        shippingAddress: shippingAddress || undefined,
-        poemChoice: poemChoice || undefined,
-        dedicationNotes: dedicationNotes || undefined,
-        paypalOrderId: paypalOrderId || undefined,
-        paypalReceiverEmail,
-        paymentMethod,
-        status,
-      });
-      orderId = String(createdId);
-
-      // Also notify Clodagh via Resend action if configured
-      try {
-        const summaryLines = [
-          `Order Reference: ${orderId}`,
-          `Item: ${itemTitle} (${itemType === "course" ? "Course / Workshop" : "Buy & Gifts"})`,
-          `Quantity: ${qty} × €${unit.toFixed(2)} = €${totalEur.toFixed(2)} EUR`,
-          `Payment Status: ${status === "paid" ? "PAID via PayPal" : "Proceeding to PayPal Checkout"}`,
-          poemChoice ? `Selected Poem: ${poemChoice}` : null,
-          dedicationNotes ? `Dedication / Notes: ${dedicationNotes}` : null,
-          shippingAddress ? `Shipping Address:\n${shippingAddress}` : null,
-        ]
-          .filter(Boolean)
-          .join("\n\n");
-
-        await convex.action(api.submissions.sendEmailNotification, {
-          name: customerName,
-          email: customerEmail,
-          phone: customerPhone || undefined,
-          category: itemType === "course" ? "Course Booking (PayPal)" : "Gift / Print Order (PayPal)",
-          subject: `PayPal Order (€${totalEur.toFixed(2)}): ${itemTitle}`,
-          offering: `${itemTitle} (€${totalEur.toFixed(2)})`,
-          message: summaryLines,
-          recipientEmail: site.email || "clodaghberesford@yahoo.com",
-        });
-      } catch {
-        // Non-blocking email notification
-      }
+    if (!convex) {
+      return NextResponse.json(
+        { error: "Convex not configured" },
+        { status: 500 }
+      );
     }
+
+    const created = await convex.mutation(api.orders.create, {
+      itemId,
+      itemTitle,
+      itemType,
+      unitPriceEur: unit,
+      quantity: qty,
+      customerName,
+      customerEmail,
+      customerPhone: customerPhone || undefined,
+      shippingAddress: shippingAddress || undefined,
+      poemChoice: poemChoice || undefined,
+      dedicationNotes: dedicationNotes || undefined,
+      paypalOrderId: paypalOrderId || undefined,
+      paymentMethod,
+    });
+    const orderId = String(created.orderId);
+    totalEur = created.totalEur;
+    paypalReceiverEmail = created.paypalReceiverEmail;
 
     const origin = new URL(request.url).origin;
     const returnUrl = `${origin}/checkout/success?orderId=${encodeURIComponent(

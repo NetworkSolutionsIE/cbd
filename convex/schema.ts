@@ -19,7 +19,9 @@ export default defineSchema({
     ),
     emailSent: v.boolean(),
     createdAt: v.string(),
-  }).index("by_createdAt", ["createdAt"]),
+  })
+    .index("by_createdAt", ["createdAt"])
+    .index("by_status_and_createdAt", ["status", "createdAt"]),
 
   orders: defineTable({
     itemId: v.string(),
@@ -47,7 +49,9 @@ export default defineSchema({
       v.literal("cancelled")
     ),
     createdAt: v.string(),
-  }).index("by_createdAt", ["createdAt"]),
+  })
+    .index("by_createdAt", ["createdAt"])
+    .index("by_status_and_createdAt", ["status", "createdAt"]),
 });
 
 

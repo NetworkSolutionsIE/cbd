@@ -13,13 +13,19 @@ import {
   Sparkles,
   Lock,
 } from "lucide-react";
+import { useMutation } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 import {
   getAllPurchasableItems,
   getPoems,
   getSiteData,
   PurchasableCatalogItem,
 } from "@/lib/content";
-import { IS_STATIC_EXPORT, createOrderStatic } from "@/lib/staticApi";
+import {
+  IS_STATIC_EXPORT,
+  prepareCatalogOrder,
+  buildPayPalCheckoutUrl,
+} from "@/lib/staticApi";
 
 declare global {
   interface Window {
@@ -75,6 +81,7 @@ function CheckoutContent() {
     : process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
   const paypalContainerRef = useRef<HTMLDivElement | null>(null);
   const [sdkLoaded, setSdkLoaded] = useState(false);
+  const createConvexOrder = useMutation(api.orders.create);
 
   useEffect(() => {
     const found = catalog.find((c) => c.id === selectedItemId);
@@ -132,31 +139,22 @@ function CheckoutContent() {
         },
         createOrder: async () => {
           setErrorMsg(null);
-          // 1. Create pending order in Convex
-          const orderRes = await fetch("/api/orders", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              itemId: selectedItem.id,
-              itemTitle: selectedItem.title,
-              itemType: selectedItem.itemType,
-              unitPriceEur: effectiveUnitPrice,
-              quantity,
-              customerName,
-              customerEmail,
-              customerPhone: customerPhone.trim() || undefined,
-              shippingAddress: shippingAddress.trim() || undefined,
-              poemChoice: selectedItem.allowPoemChoice ? poemChoice : undefined,
-              dedicationNotes: dedicationNotes.trim() || undefined,
-              paymentMethod: "paypal_sdk",
-              status: "pending_payment",
-            }),
+          // 1. Create pending order directly in Convex
+          const orderData = await createConvexOrder({
+            itemId: selectedItem.id,
+            itemTitle: selectedItem.title,
+            itemType: selectedItem.itemType,
+            unitPriceEur: effectiveUnitPrice,
+            quantity,
+            customerName: customerName.trim(),
+            customerEmail: customerEmail.trim(),
+            customerPhone: customerPhone.trim() || undefined,
+            shippingAddress: shippingAddress.trim() || undefined,
+            poemChoice: selectedItem.allowPoemChoice ? poemChoice : undefined,
+            dedicationNotes: dedicationNotes.trim() || undefined,
+            paymentMethod: "paypal_sdk",
           });
-          const orderData = await orderRes.json();
-          if (!orderRes.ok) {
-            throw new Error(orderData.error || "Could not create order");
-          }
-          createdConvexOrderId = orderData.orderId;
+          createdConvexOrderId = String(orderData.orderId);
 
           // 2. Create PayPal v2 order
           const ppRes = await fetch("/api/paypal/create-order", {
@@ -164,7 +162,7 @@ function CheckoutContent() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               itemTitle: selectedItem.title,
-              totalEur,
+              totalEur: orderData.totalEur,
               convexOrderId: createdConvexOrderId,
             }),
           });
@@ -223,49 +221,41 @@ function CheckoutContent() {
     setErrorMsg(null);
 
     try {
-      if (IS_STATIC_EXPORT) {
-        // Static hosting: save the order straight to Convex, then go to PayPal
-        const result = await createOrderStatic({
-          itemId: selectedItem.id,
-          unitPriceEur: effectiveUnitPrice,
-          quantity,
-          customerName,
-          customerEmail,
-          customerPhone: customerPhone.trim() || undefined,
-          shippingAddress: shippingAddress.trim() || undefined,
-          poemChoice: selectedItem.allowPoemChoice ? poemChoice : undefined,
-          dedicationNotes: dedicationNotes.trim() || undefined,
-        });
-        window.location.href = result.paypalCheckoutUrl;
-        return;
-      }
+      const prepared = prepareCatalogOrder(
+        selectedItem.id,
+        quantity,
+        effectiveUnitPrice
+      );
 
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          itemId: selectedItem.id,
-          itemTitle: selectedItem.title,
-          itemType: selectedItem.itemType,
-          unitPriceEur: effectiveUnitPrice,
-          quantity,
-          customerName,
-          customerEmail,
-          customerPhone: customerPhone.trim() || undefined,
-          shippingAddress: shippingAddress.trim() || undefined,
-          poemChoice: selectedItem.allowPoemChoice ? poemChoice : undefined,
-          dedicationNotes: dedicationNotes.trim() || undefined,
-          paymentMethod: "paypal_standard",
-          status: "pending_payment",
-        }),
+      const created = await createConvexOrder({
+        itemId: prepared.itemId,
+        itemTitle: prepared.itemTitle,
+        itemType: prepared.itemType,
+        unitPriceEur: prepared.unitPriceEur,
+        quantity: prepared.quantity,
+        customerName: customerName.trim(),
+        customerEmail: customerEmail.trim(),
+        customerPhone: customerPhone.trim() || undefined,
+        shippingAddress: shippingAddress.trim() || undefined,
+        poemChoice: selectedItem.allowPoemChoice ? poemChoice : undefined,
+        dedicationNotes: dedicationNotes.trim() || undefined,
+        paymentMethod: "paypal_standard",
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.paypalCheckoutUrl) {
-        throw new Error(data.error || "Could not start PayPal checkout.");
-      }
+      const paypalCheckoutUrl = buildPayPalCheckoutUrl({
+        orderId: String(created.orderId),
+        itemId: prepared.itemId,
+        itemTitle: prepared.itemTitle,
+        itemType: prepared.itemType,
+        unitPriceEur: prepared.unitPriceEur,
+        quantity: prepared.quantity,
+        paypalReceiverEmail: prepared.paypalReceiverEmail,
+        poemChoice: selectedItem.allowPoemChoice ? poemChoice : undefined,
+        origin: window.location.origin,
+        staticRoutes: IS_STATIC_EXPORT,
+      });
 
-      window.location.href = data.paypalCheckoutUrl;
+      window.location.href = paypalCheckoutUrl;
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Failed to initialize checkout."

@@ -65,11 +65,25 @@ try {
   fs.rmSync(outDir, { recursive: true, force: true });
   stash();
 
+  // Read production Convex URL from .env.production so it overrides .env.local's dev URL
+  const prodEnvPath = path.join(root, ".env.production");
+  let prodConvexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+  if (fs.existsSync(prodEnvPath)) {
+    const match = fs
+      .readFileSync(prodEnvPath, "utf-8")
+      .match(/^NEXT_PUBLIC_CONVEX_URL=(.+)$/m);
+    if (match) prodConvexUrl = match[1].trim();
+  }
+
   const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
   const result = spawnSync(process.execPath, [nextBin, "build"], {
     cwd: root,
     stdio: "inherit",
-    env: { ...process.env, NEXT_PUBLIC_STATIC_EXPORT: "1" },
+    env: {
+      ...process.env,
+      ...(prodConvexUrl ? { NEXT_PUBLIC_CONVEX_URL: prodConvexUrl } : {}),
+      NEXT_PUBLIC_STATIC_EXPORT: "1",
+    },
   });
   status = result.status ?? 1;
 } finally {

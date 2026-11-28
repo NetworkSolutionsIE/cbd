@@ -1,6 +1,20 @@
-import { mutation, query, action } from "./_generated/server";
+import {
+  mutation,
+  query,
+  internalMutation,
+  internalAction,
+} from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
+import schema from "./schema";
 import { assertAdminKey } from "./adminGuard";
+
+const submissionStatusValidator = v.union(
+  v.literal("new"),
+  v.literal("read"),
+  v.literal("replied"),
+  v.literal("archived")
+);
 
 export const create = mutation({
   args: {
@@ -11,25 +25,77 @@ export const create = mutation({
     subject: v.string(),
     offering: v.optional(v.string()),
     message: v.string(),
-    recipientEmail: v.string(),
-    emailSent: v.boolean(),
   },
+  returns: v.id("submissions"),
   handler: async (ctx, args) => {
+    const name = args.name.trim().slice(0, 200);
+    const email = args.email.trim().slice(0, 320);
+    const phone = args.phone?.trim().slice(0, 60) || undefined;
+    const category = args.category.trim().slice(0, 120) || "General Enquiry";
+    const subject = args.subject.trim().slice(0, 250);
+    const offering = args.offering?.trim().slice(0, 250) || undefined;
+    const message = args.message.trim().slice(0, 10000);
+
+    if (!name || !email || !subject || !message) {
+      throw new Error(
+        "Please complete all required fields (name, email, subject, message)."
+      );
+    }
+
+    const recipientEmail = "clodaghberesford@yahoo.com";
+
     const id = await ctx.db.insert("submissions", {
-      ...args,
+      name,
+      email,
+      phone,
+      category,
+      subject,
+      offering,
+      message,
+      recipientEmail,
       status: "new",
+      emailSent: false,
       createdAt: new Date().toISOString(),
     });
+
+    await ctx.scheduler.runAfter(
+      0,
+      internal.submissions.sendEmailNotification,
+      {
+        submissionId: id,
+        name,
+        email,
+        phone,
+        category,
+        subject,
+        offering,
+        message,
+      }
+    );
+
     return id;
+  },
+});
+
+export const markEmailSent = internalMutation({
+  args: { id: v.id("submissions") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { emailSent: true });
+    return null;
   },
 });
 
 export const list = query({
   args: { adminKey: v.string() },
+  returns: v.array(schema.doc("submissions")),
   handler: async (ctx, args) => {
     assertAdminKey(args.adminKey);
-    const items = await ctx.db.query("submissions").order("desc").take(200);
-    return items;
+    return await ctx.db
+      .query("submissions")
+      .withIndex("by_createdAt")
+      .order("desc")
+      .take(200);
   },
 });
 
@@ -37,13 +103,9 @@ export const updateStatus = mutation({
   args: {
     adminKey: v.string(),
     id: v.id("submissions"),
-    status: v.union(
-      v.literal("new"),
-      v.literal("read"),
-      v.literal("replied"),
-      v.literal("archived")
-    ),
+    status: submissionStatusValidator,
   },
+  returns: v.object({ ok: v.boolean() }),
   handler: async (ctx, args) => {
     assertAdminKey(args.adminKey);
     await ctx.db.patch(args.id, { status: args.status });
@@ -56,6 +118,7 @@ export const remove = mutation({
     adminKey: v.string(),
     id: v.id("submissions"),
   },
+  returns: v.object({ ok: v.boolean() }),
   handler: async (ctx, args) => {
     assertAdminKey(args.adminKey);
     await ctx.db.delete(args.id);
@@ -63,8 +126,9 @@ export const remove = mutation({
   },
 });
 
-export const sendEmailNotification = action({
+export const sendEmailNotification = internalAction({
   args: {
+    submissionId: v.optional(v.id("submissions")),
     name: v.string(),
     email: v.string(),
     phone: v.optional(v.string()),
@@ -72,10 +136,13 @@ export const sendEmailNotification = action({
     subject: v.string(),
     offering: v.optional(v.string()),
     message: v.string(),
-    // Ignored: the recipient is fixed server-side (kept optional for backwards compatibility)
-    recipientEmail: v.optional(v.string()),
   },
-  handler: async (_ctx, args) => {
+  returns: v.object({
+    sent: v.boolean(),
+    status: v.optional(v.number()),
+    reason: v.optional(v.string()),
+  }),
+  handler: async (ctx, args) => {
     const resendApiKey = process.env.RESEND_API_KEY;
     if (!resendApiKey) {
       return { sent: false, reason: "RESEND_API_KEY not configured" };
@@ -85,7 +152,6 @@ export const sendEmailNotification = action({
       process.env.RESEND_FROM_EMAIL ||
       "Clodagh Beresford Dunne Website <onboarding@resend.dev>";
 
-    // Escape all user-supplied text (this action is callable from the public site)
     const esc = (s: string) =>
       s
         .replace(/&/g, "&amp;")
@@ -102,9 +168,9 @@ export const sendEmailNotification = action({
       message: esc(args.message),
     };
 
-    // Recipient is fixed server-side so this action cannot be abused to email arbitrary addresses
     const recipientEmail =
       process.env.NOTIFICATION_EMAIL || "clodaghberesford@yahoo.com";
+
     const htmlBody = `
       <div style="font-family: Georgia, serif; max-width: 620px; margin: 0 auto; padding: 24px; border: 1px solid #d6d3d1; background: #fafaf9; color: #1c1917;">
         <p style="font-family: sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #9a7b38; margin: 0 0 6px 0; font-weight: bold;">
@@ -161,9 +227,12 @@ export const sendEmailNotification = action({
     const details = await response.text();
     if (!response.ok) {
       console.error("Resend API error:", response.status, details);
+    } else if (args.submissionId) {
+      await ctx.runMutation(internal.submissions.markEmailSent, {
+        id: args.submissionId,
+      });
     }
 
     return { sent: response.ok, status: response.status };
   },
 });
-

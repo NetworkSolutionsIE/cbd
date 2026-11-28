@@ -11,8 +11,9 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { useMutation } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 import { getSiteData } from "@/lib/content";
-import { IS_STATIC_EXPORT, submitEnquiryStatic } from "@/lib/staticApi";
 
 const ENQUIRY_CATEGORIES = [
   "Poetry Workshop Booking",
@@ -75,6 +76,8 @@ function ContactFormContent() {
       : ""
   );
 
+  const createSubmission = useMutation(api.submissions.create);
+
   const [submitting, setSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState<{
     recipientEmail: string;
@@ -89,45 +92,20 @@ function ContactFormContent() {
     setErrorMsg(null);
 
     try {
-      const payload = {
-        name,
-        email,
+      await createSubmission({
+        name: name.trim(),
+        email: email.trim(),
         phone: phone.trim() || undefined,
         category,
-        subject,
+        subject: subject.trim(),
         offering: initialOffering || undefined,
-        message,
-      };
-
-      let data: {
-        recipientEmail?: string;
-        emailSent?: boolean;
-        backend?: string;
-      };
-
-      if (IS_STATIC_EXPORT) {
-        // Static hosting: save straight to Convex from the browser
-        data = await submitEnquiryStatic(payload);
-      } else {
-        const res = await fetch("/api/submissions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-
-        data = await res.json();
-        if (!res.ok) {
-          throw new Error(
-            (data as { error?: string }).error ||
-              "Could not submit your message."
-          );
-        }
-      }
+        message: message.trim(),
+      });
 
       setSubmittedData({
-        recipientEmail: data.recipientEmail || site.email,
-        emailSent: Boolean(data.emailSent),
-        backend: data.backend || "convex",
+        recipientEmail: site.email,
+        emailSent: false,
+        backend: "convex",
       });
       setName("");
       setEmail("");
@@ -215,11 +193,8 @@ function ContactFormContent() {
                   <span>Thank you! Your message has been received.</span>
                 </div>
                 <p className="text-xs leading-relaxed text-emerald-900">
-                  Your enquiry has been logged directly in Clodagh’s{" "}
-                  <strong>Bookings &amp; Messages</strong> inbox
-                  {submittedData.emailSent
-                    ? ` and an email notification was sent to ${submittedData.recipientEmail}.`
-                    : "."}{" "}
+                  Your enquiry has been saved directly to Clodagh’s{" "}
+                  <strong>Bookings &amp; Messages</strong> inbox in Convex.
                   Clodagh will reply to you as soon as possible.
                 </p>
               </div>
