@@ -114,12 +114,27 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-stone-300/70 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500">
-          <p>
+        <div className="mt-10 border-t border-stone-300/70 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+          <p className="text-center md:text-left">
             &copy; {new Date().getFullYear()} Clodagh Beresford Dunne. All poems
             and texts copyright of the author.
           </p>
-          <p className="mt-2 sm:mt-0">
+
+          <a
+            href="https://bizop.ie"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-stone-600 hover:text-stone-900 transition-colors"
+          >
+            <img
+              src="/artwork/bizop_icon.png"
+              alt="BizOp.ie"
+              className="h-4 w-4 object-contain"
+            />
+            <span>BizOp.ie - Our Digital Transformation Agent.</span>
+          </a>
+
+          <p className="text-center md:text-right">
             Dungarvan, Co. Waterford, Ireland
           </p>
         </div>
