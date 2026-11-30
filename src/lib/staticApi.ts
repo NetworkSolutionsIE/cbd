@@ -58,6 +58,7 @@ export function buildPayPalCheckoutUrl(params: {
   poemChoice?: string;
   origin: string;
   staticRoutes?: boolean;
+  receiptToken?: string;
 }): string {
   const url = new URL("https://www.paypal.com/cgi-bin/webscr");
   url.searchParams.set("cmd", "_xclick");
@@ -77,9 +78,12 @@ export function buildPayPalCheckoutUrl(params: {
     ? "/checkout/success/"
     : "/checkout/success";
   const checkoutPath = params.staticRoutes ? "/checkout/" : "/checkout";
+  const tokenQuery = params.receiptToken
+    ? `&token=${encodeURIComponent(params.receiptToken)}`
+    : "";
   url.searchParams.set(
     "return",
-    `${params.origin}${successPath}?orderId=${encodeURIComponent(params.orderId)}`
+    `${params.origin}${successPath}?orderId=${encodeURIComponent(params.orderId)}${tokenQuery}`
   );
   url.searchParams.set(
     "cancel_return",

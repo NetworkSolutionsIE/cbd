@@ -21,6 +21,7 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
+  Shield,
 } from "lucide-react";
 import {
   getOfferingCategories,
@@ -46,8 +47,12 @@ export default function AdminStudioPage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [activeTab, setActiveTab] = useState<
-    "inbox" | "orders" | "offerings" | "gifts" | "poems" | "events"
+    "inbox" | "orders" | "offerings" | "gifts" | "poems" | "events" | "privacy"
   >("inbox");
+
+  const [dsarEmail, setDsarEmail] = useState("");
+  const [dsarLoading, setDsarLoading] = useState(false);
+  const [dsarMessage, setDsarMessage] = useState<string | null>(null);
 
   // Submissions Inbox State
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
@@ -403,7 +408,7 @@ export default function AdminStudioPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f5efe2] text-[#8a6a28]">
               <Lock className="h-5 w-5" />
             </div>
-            <span className="mt-3 font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+            <span className="mt-3 font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
               Protected Administration Area
             </span>
             <h1 className="mt-1 text-3xl font-semibold text-stone-950">
@@ -416,41 +421,54 @@ export default function AdminStudioPage() {
           </div>
 
           {loginError && (
-            <div className="mt-5 flex items-center gap-2 rounded-xs border border-red-300 bg-red-50 p-3 text-xs font-medium text-red-900">
-              <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
+            <div
+              role="alert"
+              className="mt-5 flex items-center gap-2 rounded-xs border border-red-300 bg-red-50 p-3 text-xs font-medium text-red-900"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
               <span>{loginError}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="block font-sans text-xs font-bold uppercase tracking-wider text-stone-700">
-                Email or Username
+              <label
+                htmlFor="admin-login-email"
+                className="block font-sans text-xs font-bold uppercase tracking-wider text-stone-700"
+              >
+                Email Address
               </label>
               <input
-                type="text"
+                id="admin-login-email"
+                type="email"
                 required
+                aria-required="true"
                 autoComplete="username"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 placeholder="clodaghberesford@yahoo.com"
-                className="mt-1 w-full rounded-xs border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-[#9a7b38] focus:outline-hidden"
+                className="mt-1 w-full rounded-xs border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 focus:border-[#785a1e] focus:outline-hidden"
               />
             </div>
 
             <div>
-              <label className="block font-sans text-xs font-bold uppercase tracking-wider text-stone-700">
+              <label
+                htmlFor="admin-login-password"
+                className="block font-sans text-xs font-bold uppercase tracking-wider text-stone-700"
+              >
                 Password
               </label>
               <div className="relative mt-1">
                 <input
+                  id="admin-login-password"
                   type={showPassword ? "text" : "password"}
                   required
+                  aria-required="true"
                   autoComplete="current-password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-xs border border-stone-300 py-2.5 pr-10 pl-3.5 text-sm text-stone-900 focus:border-[#9a7b38] focus:outline-hidden"
+                  className="w-full rounded-xs border border-stone-300 py-2.5 pr-10 pl-3.5 text-sm text-stone-900 focus:border-[#785a1e] focus:outline-hidden"
                 />
                 <button
                   type="button"
@@ -513,8 +531,12 @@ export default function AdminStudioPage() {
       </div>
 
       {statusMessage && (
-        <div className="mt-6 flex items-center gap-2 rounded-sm border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-6 flex items-center gap-2 rounded-sm border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
           <span>{statusMessage}</span>
         </div>
       )}
@@ -600,8 +622,21 @@ export default function AdminStudioPage() {
               : "border border-stone-300 bg-white text-stone-700 hover:border-stone-800"
           }`}
         >
-          <Calendar className="h-3.5 w-3.5" />
+          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
           <span>News &amp; Events</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("privacy")}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest transition ${
+            activeTab === "privacy"
+              ? "bg-stone-950 text-white"
+              : "border border-stone-300 bg-white text-stone-700 hover:border-stone-800"
+          }`}
+        >
+          <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Privacy &amp; DSAR (GDPR)</span>
         </button>
       </div>
 
@@ -1537,6 +1572,131 @@ export default function AdminStudioPage() {
                 />
               </div>
             ))}
+          </div>
+        </div>
+      )}
+      {/* TAB 5: PRIVACY & DSAR (GDPR ARTS. 15-20) */}
+      {activeTab === "privacy" && (
+        <div className="mt-8 max-w-2xl space-y-6 rounded-sm border border-stone-300 bg-white p-6 shadow-xs sm:p-8">
+          <div>
+            <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
+              GDPR Compliance Tools
+            </span>
+            <h2 className="mt-1 text-2xl font-semibold text-stone-950">
+              Data Subject Access &amp; Erasure (DSAR)
+            </h2>
+            <p className="mt-1 text-sm text-stone-700">
+              Export all stored enquiries and orders for a visitor email address
+              (GDPR Art. 15/20), or erase enquiries and anonymise order PII while
+              retaining statutory accounting totals (GDPR Art. 17).
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="dsar-email-input"
+              className="block font-sans text-xs font-bold uppercase tracking-wider text-stone-700"
+            >
+              Data Subject Email Address
+            </label>
+            <input
+              id="dsar-email-input"
+              type="email"
+              value={dsarEmail}
+              onChange={(e) => setDsarEmail(e.target.value)}
+              placeholder="subject@example.com"
+              className="mt-1 w-full rounded-xs border border-stone-300 px-3.5 py-2 text-sm text-stone-900"
+            />
+          </div>
+
+          {dsarMessage && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="rounded-xs border border-stone-200 bg-stone-50 p-3 text-sm text-stone-800"
+            >
+              {dsarMessage}
+            </p>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={dsarLoading || !dsarEmail.trim()}
+              onClick={async () => {
+                setDsarLoading(true);
+                setDsarMessage(null);
+                try {
+                  const res = await fetch(
+                    `/api/admin/dsar?email=${encodeURIComponent(dsarEmail.trim())}`
+                  );
+                  const data = await res.json();
+                  if (!res.ok) {
+                    setDsarMessage(data.error || "Could not export data.");
+                  } else {
+                    downloadJson(
+                      `dsar-export-${dsarEmail.trim().replace(/[^a-z0-9]/gi, "_")}.json`,
+                      data
+                    );
+                    setDsarMessage(
+                      `Exported ${data.submissions?.length ?? 0} submission(s) and ${
+                        data.orders?.length ?? 0
+                      } order(s).`
+                    );
+                  }
+                } catch {
+                  setDsarMessage("Network error during DSAR export.");
+                } finally {
+                  setDsarLoading(false);
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-stone-950 px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#785a1e] disabled:opacity-60"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Export Subject Data (JSON)</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={dsarLoading || !dsarEmail.trim()}
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    `Erase enquiries and anonymise order PII for ${dsarEmail.trim()}? This cannot be undone.`
+                  )
+                ) {
+                  return;
+                }
+                setDsarLoading(true);
+                setDsarMessage(null);
+                try {
+                  const res = await fetch(
+                    `/api/admin/dsar?email=${encodeURIComponent(dsarEmail.trim())}`,
+                    { method: "DELETE" }
+                  );
+                  const data = await res.json();
+                  if (!res.ok) {
+                    setDsarMessage(data.error || "Could not erase data.");
+                  } else {
+                    setDsarMessage(
+                      `Erased ${data.erasedSubmissions ?? 0} submission(s) and anonymised ${
+                        data.anonymisedOrders ?? 0
+                      } order(s).`
+                    );
+                    fetchSubmissions();
+                    fetchOrders();
+                  }
+                } catch {
+                  setDsarMessage("Network error during DSAR erasure.");
+                } finally {
+                  setDsarLoading(false);
+                }
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-red-300 bg-red-50 px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-widest text-red-900 transition hover:bg-red-100 disabled:opacity-60"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Erase / Anonymise Subject Data</span>
+            </button>
           </div>
         </div>
       )}

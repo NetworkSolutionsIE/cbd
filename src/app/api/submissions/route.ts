@@ -3,6 +3,12 @@ import { ConvexHttpClient } from "convex/browser";
 import { getSiteData } from "@/lib/content";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import { adminKey } from "@/lib/convexAdmin";
+import {
+  checkRateLimit,
+  getClientIp,
+  isSameOrigin,
+  isValidEmail,
+} from "@/lib/security";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
 
@@ -35,14 +41,24 @@ export async function GET() {
       items,
     });
   } catch (err) {
+    console.error("Failed to load submissions from Convex:", err);
     return NextResponse.json(
-      { error: "Failed to load submissions from Convex", details: String(err) },
+      { error: "Failed to load submissions" },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const limit = checkRateLimit(`submissions:${ip}`, 5, 15 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many enquiries sent. Please wait a few minutes." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await request.json();
     const {
@@ -53,6 +69,9 @@ export async function POST(request: Request) {
       subject,
       offering,
       message,
+      honeypot,
+      privacyNoticeVersion,
+      consentTimestamp,
     } = body as {
       name: string;
       email: string;
@@ -61,14 +80,28 @@ export async function POST(request: Request) {
       subject: string;
       offering?: string;
       message: string;
+      honeypot?: string;
+      privacyNoticeVersion?: string;
+      consentTimestamp?: string;
     };
 
-    if (!name || !email || !subject || !message) {
+    if (honeypot && honeypot.trim().length > 0) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+
+    if (!name?.trim() || !email?.trim() || !subject?.trim() || !message?.trim()) {
       return NextResponse.json(
         {
           error:
             "Please complete all required fields (name, email, subject, message).",
         },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidEmail(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
         { status: 400 }
       );
     }
@@ -82,6 +115,8 @@ export async function POST(request: Request) {
       subject: subject.trim(),
       offering: offering?.trim() || undefined,
       message: message.trim(),
+      privacyNoticeVersion,
+      consentTimestamp,
     });
 
     const site = getSiteData();
@@ -92,14 +127,19 @@ export async function POST(request: Request) {
       recipientEmail: site.email || "clodaghberesford@yahoo.com",
     });
   } catch (err) {
+    console.error("Failed to submit enquiry:", err);
     return NextResponse.json(
-      { error: "Failed to submit enquiry", details: String(err) },
+      { error: "Failed to submit enquiry" },
       { status: 500 }
     );
   }
 }
 
 export async function PATCH(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const auth = await isAdminAuthenticated();
   if (!auth.authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -121,14 +161,19 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ ok: true, backend: "convex" });
   } catch (err) {
+    console.error("Failed to update submission status:", err);
     return NextResponse.json(
-      { error: "Failed to update submission status", details: String(err) },
+      { error: "Failed to update submission status" },
       { status: 500 }
     );
   }
 }
 
 export async function DELETE(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const auth = await isAdminAuthenticated();
   if (!auth.authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -149,8 +194,9 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ ok: true, backend: "convex" });
   } catch (err) {
+    console.error("Failed to delete submission:", err);
     return NextResponse.json(
-      { error: "Failed to delete submission", details: String(err) },
+      { error: "Failed to delete submission" },
       { status: 500 }
     );
   }

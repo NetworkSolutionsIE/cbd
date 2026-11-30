@@ -2,7 +2,7 @@ import React from "react";
 import { getSiteData } from "@/lib/content";
 
 export const metadata = {
-  title: "Gallery — “Beyond the page...” | Clodagh Beresford Dunne",
+  title: "Gallery — “Beyond the page...”",
   description:
     "Photographs of readings, awards, workshops, and literary appearances by Irish poet Clodagh Beresford Dunne.",
 };
@@ -12,15 +12,27 @@ export default function GalleryPage() {
 
   return (
     <div className="py-12">
-      {/* Signature Scrolling-Style Display Banner from cbd-gallery.png */}
+      {/* Signature Scrolling-Style Display Banner */}
       <div className="overflow-hidden border-y border-stone-300/80 bg-white/80 py-8">
-        <p className="whitespace-nowrap text-center text-4xl tracking-tight text-stone-950 sm:text-6xl md:text-7xl">
+        <p
+          aria-hidden="true"
+          className="whitespace-nowrap text-center text-4xl tracking-tight text-stone-950 sm:text-6xl md:text-7xl"
+        >
           “Beyond the page.....” * “Beyond the page.....” * “Beyond the
           page.....”
         </p>
       </div>
 
-      <div className="mx-auto max-w-6xl px-6 pt-14 pb-8 lg:px-10">
+      <div className="mx-auto max-w-6xl px-6 pt-12 pb-8 lg:px-10">
+        <div className="mb-10 max-w-3xl">
+          <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
+            Photography &amp; Literary Archive
+          </span>
+          <h1 className="mt-2 text-4xl font-semibold text-stone-950 sm:text-5xl">
+            Gallery — “Beyond the page...”
+          </h1>
+        </div>
+
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           {site.gallery.map((item) => (
             <figure
@@ -31,6 +43,10 @@ export default function GalleryPage() {
                 <img
                   src={item.src}
                   alt={item.caption}
+                  width={800}
+                  height={600}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
               </div>
@@ -50,7 +66,7 @@ export default function GalleryPage() {
         {site.artwork && (
           <section className="mt-20 border-t border-stone-300 pt-14">
             <div className="mx-auto max-w-2xl text-center">
-              <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+              <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
                 Artwork &amp; Acknowledgements
               </span>
               <h2 className="mt-2 text-3xl font-semibold text-stone-950 sm:text-4xl">
@@ -63,7 +79,7 @@ export default function GalleryPage() {
                 href={site.artwork.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38] underline underline-offset-4 hover:text-stone-950"
+                className="mt-3 inline-block font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e] underline underline-offset-4 hover:text-stone-950"
               >
                 Visit {site.artwork.artist} on Facebook →
               </a>
@@ -79,12 +95,16 @@ export default function GalleryPage() {
                     <img
                       src={piece.src}
                       alt={`${piece.title} by ${site.artwork.artist}`}
+                      width={400}
+                      height={400}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </div>
                   <figcaption className="p-2.5 text-center text-xs text-stone-700">
                     <span className="font-medium">{piece.title}</span>
-                    <span className="block text-[11px] italic text-stone-500">
+                    <span className="block text-[11px] italic text-stone-600">
                       {site.artwork.artist}
                     </span>
                   </figcaption>
@@ -97,4 +117,3 @@ export default function GalleryPage() {
     </div>
   );
 }
-

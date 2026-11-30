@@ -4,7 +4,12 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X, Sparkles, ShoppingBag } from "lucide-react";
-import { getOfferingCategories, getGiftCategories, featuredOfferingLinks } from "@/lib/content";
+import {
+  getOfferingCategories,
+  getGiftCategories,
+  getPoems,
+  featuredOfferingLinks,
+} from "@/lib/content";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -14,10 +19,20 @@ export default function Navbar() {
 
   const offerings = getOfferingCategories();
   const gifts = getGiftCategories();
+  const poemCount = getPoems().length;
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
+  };
+
+  const handleMenuKeyDown = (
+    e: React.KeyboardEvent,
+    closeFn: () => void
+  ) => {
+    if (e.key === "Escape") {
+      closeFn();
+    }
   };
 
   return (
@@ -25,13 +40,16 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
         <Link
           href="/"
-          className="text-xl tracking-tight text-stone-900 transition hover:text-[#9a7b38] sm:text-2xl"
+          className="text-xl tracking-tight text-stone-900 transition hover:text-[#785a1e] sm:text-2xl"
         >
           Clodagh Beresford Dunne Poet
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-5 text-[17px] text-stone-800 lg:flex xl:gap-7 xl:text-[18px]">
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden items-center gap-5 text-[17px] text-stone-800 lg:flex xl:gap-7 xl:text-[18px]"
+        >
           <Link
             href="/"
             className={`pb-0.5 transition hover:text-stone-950 ${
@@ -65,36 +83,54 @@ export default function Navbar() {
             Poems
           </Link>
 
-          {/* Work With Me Dropdown (8 items per revision spec) */}
+          {/* Work With Me Dropdown */}
           <div
-            className="relative"
+            className="relative flex items-center"
             onMouseEnter={() => setWorkOpen(true)}
             onMouseLeave={() => setWorkOpen(false)}
+            onKeyDown={(e) => handleMenuKeyDown(e, () => setWorkOpen(false))}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setWorkOpen(false);
+              }
+            }}
           >
             <Link
               href="/work-with-me"
-              className={`inline-flex items-center gap-1 pb-0.5 transition hover:text-stone-950 ${
+              className={`pb-0.5 transition hover:text-stone-950 ${
                 isActive("/work-with-me")
                   ? "border-b border-stone-900 font-medium text-stone-950"
                   : ""
               }`}
             >
-              <span>Work With Me</span>
+              Work With Me
+            </Link>
+            <button
+              type="button"
+              aria-expanded={workOpen}
+              aria-haspopup="true"
+              aria-controls="nav-work-menu"
+              aria-label="Toggle Work With Me submenu"
+              onClick={() => setWorkOpen((prev) => !prev)}
+              className="ml-0.5 rounded-xs p-1 text-stone-700 transition hover:text-stone-950"
+            >
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-150 ${
                   workOpen ? "rotate-180" : ""
                 }`}
+                aria-hidden="true"
               />
-            </Link>
+            </button>
 
             {workOpen && (
-              <div className="absolute left-0 top-full pt-2 w-80">
+              <div id="nav-work-menu" className="absolute left-0 top-full w-80 pt-2">
                 <div className="rounded-sm border border-stone-300/90 bg-white py-2 shadow-xl">
-                  <div className="border-b border-stone-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-[#9a7b38]">
-                    Courses, Workshops & Bookings
+                  <div className="border-b border-stone-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-[#785a1e]">
+                    Courses, Workshops &amp; Bookings
                   </div>
                   <Link
                     href="/work-with-me"
+                    onClick={() => setWorkOpen(false)}
                     className="block border-b border-stone-100 px-4 py-2.5 text-sm font-medium text-stone-900 transition hover:bg-stone-50"
                   >
                     All ‘Work With Me’ Offerings →
@@ -103,6 +139,7 @@ export default function Navbar() {
                     <Link
                       key={cat.slug}
                       href={`/work-with-me/${cat.slug}`}
+                      onClick={() => setWorkOpen(false)}
                       className="block px-4 py-2 text-[13.5px] uppercase tracking-wide text-stone-700 transition hover:bg-stone-100/80 hover:text-stone-950"
                     >
                       {cat.title}
@@ -112,6 +149,7 @@ export default function Navbar() {
                     <Link
                       key={l.href}
                       href={l.href}
+                      onClick={() => setWorkOpen(false)}
                       className="block border-t border-stone-100 px-4 py-2 text-[13.5px] uppercase tracking-wide text-[#785a1e] transition hover:bg-stone-100/80 hover:text-stone-950"
                     >
                       {l.label}
@@ -122,36 +160,54 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Buy / Gifts Dropdown (3 items per revision spec) */}
+          {/* Buy / Gifts Dropdown */}
           <div
-            className="relative"
+            className="relative flex items-center"
             onMouseEnter={() => setGiftsOpen(true)}
             onMouseLeave={() => setGiftsOpen(false)}
+            onKeyDown={(e) => handleMenuKeyDown(e, () => setGiftsOpen(false))}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setGiftsOpen(false);
+              }
+            }}
           >
             <Link
               href="/buy-gifts"
-              className={`inline-flex items-center gap-1 pb-0.5 transition hover:text-stone-950 ${
+              className={`pb-0.5 transition hover:text-stone-950 ${
                 isActive("/buy-gifts")
                   ? "border-b border-stone-900 font-medium text-stone-950"
                   : ""
               }`}
             >
-              <span>Buy &amp; Gifts</span>
+              Buy &amp; Gifts
+            </Link>
+            <button
+              type="button"
+              aria-expanded={giftsOpen}
+              aria-haspopup="true"
+              aria-controls="nav-gifts-menu"
+              aria-label="Toggle Buy and Gifts submenu"
+              onClick={() => setGiftsOpen((prev) => !prev)}
+              className="ml-0.5 rounded-xs p-1 text-stone-700 transition hover:text-stone-950"
+            >
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-150 ${
                   giftsOpen ? "rotate-180" : ""
                 }`}
+                aria-hidden="true"
               />
-            </Link>
+            </button>
 
             {giftsOpen && (
-              <div className="absolute left-0 top-full pt-2 w-72">
+              <div id="nav-gifts-menu" className="absolute left-0 top-full w-72 pt-2">
                 <div className="rounded-sm border border-stone-300/90 bg-white py-2 shadow-xl">
-                  <div className="border-b border-stone-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-[#9a7b38]">
+                  <div className="border-b border-stone-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-widest text-[#785a1e]">
                     Signed Editions &amp; Vouchers
                   </div>
                   <Link
                     href="/buy-gifts"
+                    onClick={() => setGiftsOpen(false)}
                     className="block border-b border-stone-100 px-4 py-2.5 text-sm font-medium text-stone-900 transition hover:bg-stone-50"
                   >
                     All Signed Editions &amp; Gift Tokens →
@@ -160,6 +216,7 @@ export default function Navbar() {
                     <Link
                       key={cat.slug}
                       href={`/buy-gifts/${cat.slug}`}
+                      onClick={() => setGiftsOpen(false)}
                       className="block px-4 py-2.5 text-[13.5px] uppercase tracking-wide text-stone-700 transition hover:bg-stone-100/80 hover:text-stone-950"
                     >
                       {cat.categoryTitle}
@@ -219,16 +276,27 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation"
           className="inline-flex items-center justify-center rounded-md p-2 text-stone-800 hover:bg-stone-200/60 lg:hidden"
           aria-label="Toggle Menu"
         >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          {mobileOpen ? (
+            <X className="h-6 w-6" aria-hidden="true" />
+          ) : (
+            <Menu className="h-6 w-6" aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="border-t border-stone-300 bg-[#f5f4f2] px-6 py-5 lg:hidden">
+        <nav
+          id="mobile-navigation"
+          aria-label="Mobile Navigation"
+          onKeyDown={(e) => handleMenuKeyDown(e, () => setMobileOpen(false))}
+          className="border-t border-stone-300 bg-[#f5f4f2] px-6 py-5 lg:hidden"
+        >
           <div className="flex flex-col space-y-3 text-lg text-stone-900">
             <Link
               href="/"
@@ -249,16 +317,16 @@ export default function Navbar() {
               onClick={() => setMobileOpen(false)}
               className="py-1 font-medium"
             >
-              Poems (All 21 Published Works)
+              Poems (All {poemCount} Published Works)
             </Link>
 
             <div className="border-t border-stone-300/70 pt-3">
               <Link
                 href="/work-with-me"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-1.5 font-semibold text-[#9a7b38]"
+                className="flex items-center gap-1.5 font-semibold text-[#785a1e]"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 <span>Work With Me</span>
               </Link>
               <div className="mt-2 ml-3 flex flex-col space-y-2 border-l-2 border-stone-300 pl-3 text-sm text-stone-700">
@@ -289,9 +357,9 @@ export default function Navbar() {
               <Link
                 href="/buy-gifts"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-1.5 font-semibold text-[#9a7b38]"
+                className="flex items-center gap-1.5 font-semibold text-[#785a1e]"
               >
-                <ShoppingBag className="h-4 w-4" />
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                 <span>Buy &amp; Gifts</span>
               </Link>
               <div className="mt-2 ml-3 flex flex-col space-y-2 border-l-2 border-stone-300 pl-3 text-sm text-stone-700">
@@ -308,7 +376,7 @@ export default function Navbar() {
               </div>
             </div>
 
-            <div className="border-t border-stone-300/70 pt-3 flex flex-col space-y-2.5">
+            <div className="flex flex-col space-y-2.5 border-t border-stone-300/70 pt-3">
               <Link
                 href="/gallery"
                 onClick={() => setMobileOpen(false)}
@@ -339,9 +407,8 @@ export default function Navbar() {
               </Link>
             </div>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );
 }
-

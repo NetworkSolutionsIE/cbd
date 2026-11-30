@@ -102,6 +102,91 @@ export const giftCategoryFields = {
   items: v.array(giftItemValidator),
 };
 
+export const siteDataValidator = v.object({
+  siteTitle: v.string(),
+  tagline: v.string(),
+  email: v.string(),
+  workshopEmail: v.string(),
+  phone: v.string(),
+  location: v.string(),
+  social: v.object({
+    instagram: v.string(),
+    facebook: v.string(),
+    handle: v.string(),
+  }),
+  home: v.object({
+    heroHeading: v.string(),
+    heroSubheading: v.string(),
+    portraitImage: v.string(),
+    portraitAlt: v.string(),
+    welcomeParagraphs: v.array(v.string()),
+  }),
+  about: v.object({
+    paragraphs: v.array(v.string()),
+    highlights: v.array(
+      v.object({
+        year: v.string(),
+        title: v.string(),
+        detail: v.string(),
+      })
+    ),
+  }),
+  testimonials: v.array(
+    v.object({
+      id: v.string(),
+      quote: v.string(),
+      author: v.string(),
+      role: v.string(),
+    })
+  ),
+  gallery: v.array(
+    v.object({
+      id: v.string(),
+      src: v.string(),
+      title: v.string(),
+      caption: v.string(),
+    })
+  ),
+  newsEvents: v.array(
+    v.object({
+      id: v.string(),
+      date: v.string(),
+      category: v.string(),
+      title: v.string(),
+      location: v.string(),
+      summary: v.string(),
+      ctaText: v.string(),
+      ctaLink: v.string(),
+      image: v.optional(v.string()),
+    })
+  ),
+  teachingEndorsements: v.optional(
+    v.object({
+      heading: v.string(),
+      intro: v.string(),
+      images: v.array(
+        v.object({
+          src: v.string(),
+          caption: v.string(),
+        })
+      ),
+    })
+  ),
+  artwork: v.optional(
+    v.object({
+      artist: v.string(),
+      link: v.string(),
+      bio: v.string(),
+      pieces: v.array(
+        v.object({
+          src: v.string(),
+          title: v.string(),
+        })
+      ),
+    })
+  ),
+});
+
 export default defineSchema({
   submissions: defineTable({
     name: v.string(),
@@ -120,9 +205,14 @@ export default defineSchema({
     ),
     emailSent: v.boolean(),
     createdAt: v.string(),
+    privacyNoticeVersion: v.optional(v.string()),
+    consentTimestamp: v.optional(v.string()),
+    retentionExpiresAt: v.optional(v.string()),
   })
     .index("by_createdAt", ["createdAt"])
-    .index("by_status_and_createdAt", ["status", "createdAt"]),
+    .index("by_status_and_createdAt", ["status", "createdAt"])
+    .index("by_email", ["email"])
+    .index("by_retentionExpiresAt", ["retentionExpiresAt"]),
 
   orders: defineTable({
     itemId: v.string(),
@@ -150,9 +240,12 @@ export default defineSchema({
       v.literal("cancelled")
     ),
     createdAt: v.string(),
+    termsAcceptedAt: v.optional(v.string()),
+    privacyNoticeVersion: v.optional(v.string()),
   })
     .index("by_createdAt", ["createdAt"])
-    .index("by_status_and_createdAt", ["status", "createdAt"]),
+    .index("by_status_and_createdAt", ["status", "createdAt"])
+    .index("by_customerEmail", ["customerEmail"]),
 
   poems: defineTable(poemFields)
     .index("by_slug", ["slug"])
@@ -169,10 +262,21 @@ export default defineSchema({
 
   siteContent: defineTable({
     key: v.string(),
-    data: v.any(),
+    data: siteDataValidator,
     updatedAt: v.string(),
   }).index("by_key", ["key"]),
+
+  auditLogs: defineTable({
+    action: v.string(),
+    resourceType: v.string(),
+    resourceId: v.optional(v.string()),
+    actor: v.string(),
+    createdAt: v.string(),
+  }).index("by_createdAt", ["createdAt"]),
+
+  rateLimits: defineTable({
+    key: v.string(),
+    windowStart: v.number(),
+    count: v.number(),
+  }).index("by_key", ["key"]),
 });
-
-
-

@@ -124,6 +124,10 @@ export default function OfferingBreakdown({ item }: { item: OfferingItem }) {
                     <img
                       src={item.advert.emblemImage}
                       alt={item.advert.heading}
+                      width={176}
+                      height={176}
+                      loading="lazy"
+                      decoding="async"
                       className="h-44 w-44 object-cover"
                     />
                   </div>
@@ -295,6 +299,10 @@ export default function OfferingBreakdown({ item }: { item: OfferingItem }) {
                       <img
                         src={photo.src}
                         alt={photo.caption}
+                        width={600}
+                        height={450}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                       />
                     </div>
@@ -310,8 +318,8 @@ export default function OfferingBreakdown({ item }: { item: OfferingItem }) {
           {/* PART 4: TESTIMONIALS */}
           {item.testimonials && item.testimonials.length > 0 && (
             <div className="rounded-xs border-l-4 border-[#9a7b38] bg-[#f8f6f2] p-5">
-              <div className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
-                <Quote className="h-4 w-4" />
+              <div className="flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
+                <Quote className="h-4 w-4" aria-hidden="true" />
                 <span>Testimonials &amp; Praise</span>
               </div>
               <div className="mt-3 space-y-4">

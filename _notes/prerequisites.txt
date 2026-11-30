@@ -1,0 +1,4 @@
+prerequisites:
+Python & pipx: The official Google implementation is Python-based. Ensure Python 3.10+ and pipx (or uvx) are installed on your machine.
+
+Credentials: Requires Google Application Default Credentials (gcloud auth application-default login) or setting GOOGLE_APPLICATION_CREDENTIALS to a Service Account JSON with GA4 Read access. (If you prefer a Node/npm-based alternative such as @getmcpads/google-analytics-mcp-server to avoid installing Python, let me know and I can switch it).

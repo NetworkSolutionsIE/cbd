@@ -3,8 +3,19 @@ import { ConvexHttpClient } from "convex/browser";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
 import { getSiteData } from "@/lib/content";
-import { isAdminAuthenticated } from "@/lib/adminAuth";
+import {
+  createOrderReceiptToken,
+  isAdminAuthenticated,
+  verifyOrderReceiptToken,
+} from "@/lib/adminAuth";
 import { adminKey } from "@/lib/convexAdmin";
+import { prepareCatalogOrder, buildPayPalCheckoutUrl } from "@/lib/staticApi";
+import {
+  checkRateLimit,
+  getClientIp,
+  isSameOrigin,
+  isValidEmail,
+} from "@/lib/security";
 
 import type { OrderRecord } from "@/lib/types";
 export type { OrderRecord };
@@ -19,21 +30,53 @@ export async function GET(request: Request) {
   const convex = getConvexClient();
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
+  const token = searchParams.get("token");
 
   if (!convex) {
     return NextResponse.json({ configured: false, items: [] });
   }
 
   try {
+    const auth = await isAdminAuthenticated();
+
     if (id) {
+      if (auth.authenticated) {
+        const order = await convex.query(api.orders.getById, {
+          adminKey: adminKey(),
+          id: id as Id<"orders">,
+        });
+        return NextResponse.json({ configured: true, order });
+      }
+
+      if (!verifyOrderReceiptToken(id, token)) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
       const order = await convex.query(api.orders.getById, {
         adminKey: adminKey(),
         id: id as Id<"orders">,
       });
-      return NextResponse.json({ configured: true, order });
+
+      if (!order) {
+        return NextResponse.json({ configured: true, order: null });
+      }
+
+      // Return strictly non-PII receipt projection for signed public receipt token
+      return NextResponse.json({
+        configured: true,
+        receipt: {
+          orderId: String(order._id),
+          itemTitle: order.itemTitle,
+          itemType: order.itemType,
+          quantity: order.quantity,
+          totalEur: order.totalEur,
+          status: order.status,
+          poemChoice: order.poemChoice,
+          createdAt: order.createdAt,
+        },
+      });
     }
 
-    const auth = await isAdminAuthenticated();
     if (!auth.authenticated) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
@@ -49,20 +92,28 @@ export async function GET(request: Request) {
       paypalSdkConfigured: Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID),
     });
   } catch (err) {
+    console.error("Failed to fetch orders:", err);
     return NextResponse.json(
-      { error: "Failed to fetch orders", details: String(err) },
+      { error: "Failed to fetch orders" },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const limit = checkRateLimit(`orders-create:${ip}`, 10, 15 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many order attempts. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await request.json();
     const {
       itemId,
-      itemTitle,
-      itemType = "gift",
       unitPriceEur,
       quantity = 1,
       customerName,
@@ -73,11 +124,12 @@ export async function POST(request: Request) {
       dedicationNotes,
       paymentMethod = "paypal_standard",
       paypalOrderId,
+      honeypot,
+      termsAcceptedAt,
+      privacyNoticeVersion,
     } = body as {
       itemId: string;
-      itemTitle: string;
-      itemType?: "course" | "gift";
-      unitPriceEur: number;
+      unitPriceEur?: number;
       quantity?: number;
       customerName: string;
       customerEmail: string;
@@ -87,98 +139,102 @@ export async function POST(request: Request) {
       dedicationNotes?: string;
       paymentMethod?: "paypal_sdk" | "paypal_standard";
       paypalOrderId?: string;
+      honeypot?: string;
+      termsAcceptedAt?: string;
+      privacyNoticeVersion?: string;
     };
 
-    if (
-      !itemId ||
-      !itemTitle ||
-      !unitPriceEur ||
-      !customerName ||
-      !customerEmail
-    ) {
+    if (honeypot && honeypot.trim().length > 0) {
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
+
+    if (!itemId || !customerName?.trim() || !customerEmail?.trim()) {
       return NextResponse.json(
         { error: "Please complete all required order fields." },
         { status: 400 }
       );
     }
 
-    const site = getSiteData();
-    let paypalReceiverEmail =
-      process.env.NEXT_PUBLIC_PAYPAL_BUSINESS_EMAIL ||
-      site.email ||
-      "clodaghberesford@yahoo.com";
+    if (!isValidEmail(customerEmail)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
 
-    const qty = Math.max(1, Number(quantity) || 1);
-    const unit = Math.max(1, Number(unitPriceEur) || 0);
-    let totalEur = Math.round(unit * qty * 100) / 100;
+    // Authoritative server-side catalogue pricing
+    const prepared = prepareCatalogOrder(itemId, Number(quantity) || 1, unitPriceEur);
 
     const convex = getConvexClient();
     if (!convex) {
       return NextResponse.json(
-        { error: "Convex not configured" },
+        { error: "Order service not configured" },
         { status: 500 }
       );
     }
 
     const created = await convex.mutation(api.orders.create, {
-      itemId,
-      itemTitle,
-      itemType,
-      unitPriceEur: unit,
-      quantity: qty,
-      customerName,
-      customerEmail,
-      customerPhone: customerPhone || undefined,
-      shippingAddress: shippingAddress || undefined,
-      poemChoice: poemChoice || undefined,
-      dedicationNotes: dedicationNotes || undefined,
+      itemId: prepared.itemId,
+      itemTitle: prepared.itemTitle,
+      itemType: prepared.itemType,
+      unitPriceEur: prepared.unitPriceEur,
+      quantity: prepared.quantity,
+      customerName: customerName.trim(),
+      customerEmail: customerEmail.trim(),
+      customerPhone: customerPhone?.trim() || undefined,
+      shippingAddress: shippingAddress?.trim() || undefined,
+      poemChoice: poemChoice?.trim() || undefined,
+      dedicationNotes: dedicationNotes?.trim() || undefined,
       paypalOrderId: paypalOrderId || undefined,
       paymentMethod,
+      termsAcceptedAt,
+      privacyNoticeVersion,
     });
+
     const orderId = String(created.orderId);
-    totalEur = created.totalEur;
-    paypalReceiverEmail = created.paypalReceiverEmail;
-
+    const receiptToken = createOrderReceiptToken(orderId);
     const origin = new URL(request.url).origin;
-    const returnUrl = `${origin}/checkout/success?orderId=${encodeURIComponent(
-      orderId
-    )}`;
-    const cancelUrl = `${origin}/checkout?item=${encodeURIComponent(
-      itemId
-    )}&cancelled=1`;
 
-    const paypalCheckoutUrl = new URL("https://www.paypal.com/cgi-bin/webscr");
-    paypalCheckoutUrl.searchParams.set("cmd", "_xclick");
-    paypalCheckoutUrl.searchParams.set("business", paypalReceiverEmail);
-    paypalCheckoutUrl.searchParams.set(
-      "item_name",
-      poemChoice ? `${itemTitle} (${poemChoice})` : itemTitle
-    );
-    paypalCheckoutUrl.searchParams.set("item_number", orderId);
-    paypalCheckoutUrl.searchParams.set("amount", unit.toFixed(2));
-    paypalCheckoutUrl.searchParams.set("quantity", String(qty));
-    paypalCheckoutUrl.searchParams.set("currency_code", "EUR");
-    paypalCheckoutUrl.searchParams.set("no_shipping", itemType === "course" ? "1" : "2");
-    paypalCheckoutUrl.searchParams.set("return", returnUrl);
-    paypalCheckoutUrl.searchParams.set("cancel_return", cancelUrl);
-    paypalCheckoutUrl.searchParams.set("custom", orderId);
+    const paypalCheckoutUrl = buildPayPalCheckoutUrl({
+      orderId,
+      itemId: prepared.itemId,
+      itemTitle: prepared.itemTitle,
+      itemType: prepared.itemType,
+      unitPriceEur: prepared.unitPriceEur,
+      quantity: prepared.quantity,
+      paypalReceiverEmail: created.paypalReceiverEmail,
+      poemChoice: poemChoice?.trim() || undefined,
+      origin,
+      receiptToken,
+    });
 
     return NextResponse.json({
       ok: true,
       orderId,
-      totalEur,
-      paypalReceiverEmail,
-      paypalCheckoutUrl: paypalCheckoutUrl.toString(),
+      receiptToken,
+      totalEur: created.totalEur,
+      paypalReceiverEmail: created.paypalReceiverEmail,
+      paypalCheckoutUrl,
     });
   } catch (err) {
+    console.error("Failed to create order:", err);
     return NextResponse.json(
-      { error: "Failed to create order", details: String(err) },
+      { error: "Failed to create order" },
       { status: 500 }
     );
   }
 }
 
 export async function PATCH(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const auth = await isAdminAuthenticated();
+  if (!auth.authenticated) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
     const { id, status, paypalOrderId } = body as {
@@ -187,31 +243,43 @@ export async function PATCH(request: Request) {
       paypalOrderId?: string;
     };
 
+    if (!id || !status) {
+      return NextResponse.json(
+        { error: "Missing order id or status" },
+        { status: 400 }
+      );
+    }
+
     const convex = getConvexClient();
     if (!convex) {
       return NextResponse.json(
-        { error: "Convex not configured" },
+        { error: "Order service not configured" },
         { status: 500 }
       );
     }
 
     await convex.mutation(api.orders.updateStatus, {
       adminKey: adminKey(),
-        id: id as Id<"orders">,
+      id: id as Id<"orders">,
       status,
       paypalOrderId,
     });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
+    console.error("Failed to update order status:", err);
     return NextResponse.json(
-      { error: "Failed to update order status", details: String(err) },
+      { error: "Failed to update order status" },
       { status: 500 }
     );
   }
 }
 
 export async function DELETE(request: Request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const auth = await isAdminAuthenticated();
   if (!auth.authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -227,22 +295,22 @@ export async function DELETE(request: Request) {
     const convex = getConvexClient();
     if (!convex) {
       return NextResponse.json(
-        { error: "Convex not configured" },
+        { error: "Order service not configured" },
         { status: 500 }
       );
     }
 
     await convex.mutation(api.orders.remove, {
       adminKey: adminKey(),
-        id: id as Id<"orders">,
+      id: id as Id<"orders">,
     });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
+    console.error("Failed to delete order:", err);
     return NextResponse.json(
-      { error: "Failed to delete order", details: String(err) },
+      { error: "Failed to delete order" },
       { status: 500 }
     );
   }
 }
-

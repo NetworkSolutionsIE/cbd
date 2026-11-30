@@ -19,12 +19,12 @@ export default function GiftItemCard({ item }: { item: GiftItem }) {
         )}
 
         <div className="flex items-start justify-between gap-3">
-          <span className="rounded-xs bg-[#f5efe2] px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-widest text-[#8a6a28]">
+          <span className="rounded-xs bg-[#f5efe2] px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-widest text-[#785a1e]">
             {item.edition}
           </span>
           <span
             className={`font-sans text-lg font-bold ${
-              soldOut ? "text-stone-400 line-through" : "text-stone-950"
+              soldOut ? "text-stone-500 line-through" : "text-stone-950"
             }`}
           >
             {item.price}
@@ -34,7 +34,7 @@ export default function GiftItemCard({ item }: { item: GiftItem }) {
         <h3 className="mt-4 text-2xl font-semibold text-stone-950">
           {item.title}
         </h3>
-        <p className="mt-1 text-sm italic text-[#9a7b38]">{item.subtitle}</p>
+        <p className="mt-1 text-sm italic text-[#785a1e]">{item.subtitle}</p>
 
         <div className="my-5 rounded-xs border-4 border-double border-stone-300 bg-[#faf9f6] p-4 text-left shadow-inner">
           <p className="font-serif text-sm italic leading-relaxed text-stone-800">
@@ -55,7 +55,10 @@ export default function GiftItemCard({ item }: { item: GiftItem }) {
               key={fIdx}
               className="flex items-start gap-2 text-xs text-stone-700"
             >
-              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9a7b38]" />
+              <CheckCircle2
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#785a1e]"
+                aria-hidden="true"
+              />
               <span>{feat}</span>
             </li>
           ))}
@@ -75,7 +78,7 @@ export default function GiftItemCard({ item }: { item: GiftItem }) {
             href={`/checkout?item=${encodeURIComponent(item.id)}`}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-[#0070ba] px-5 py-3 font-sans text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#003087]"
           >
-            <CreditCard className="h-3.5 w-3.5" />
+            <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Buy Now with PayPal ({item.price})</span>
           </Link>
         )}
@@ -87,7 +90,7 @@ export default function GiftItemCard({ item }: { item: GiftItem }) {
           className="flex w-full items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-widest text-stone-800 transition hover:border-stone-900 hover:bg-stone-50"
         >
           <span>{soldOut ? "Ask About Availability" : "Ask a Question / Enquire"}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
 
         {item.poemSlug && (
@@ -95,7 +98,7 @@ export default function GiftItemCard({ item }: { item: GiftItem }) {
             href={`/poems/${item.poemSlug}`}
             className="flex w-full items-center justify-center gap-1.5 py-1 font-sans text-xs text-stone-600 hover:text-stone-950"
           >
-            <BookOpen className="h-3.5 w-3.5" />
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Read Full Poem Online</span>
           </Link>
         )}

@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "../../../../../convex/_generated/api";
+import { Id } from "../../../../../convex/_generated/dataModel";
+import { adminKey } from "@/lib/convexAdmin";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 const PAYPAL_BASE_URL =
   process.env.PAYPAL_MODE === "sandbox"
@@ -33,12 +38,39 @@ async function getPayPalAccessToken(): Promise<string> {
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const limit = checkRateLimit(`pp-create:${ip}`, 10, 15 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many checkout attempts. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
+    );
+  }
+
   try {
-    const { itemTitle, totalEur, convexOrderId } = (await request.json()) as {
-      itemTitle: string;
-      totalEur: number;
+    const { convexOrderId } = (await request.json()) as {
       convexOrderId?: string;
     };
+
+    if (!convexOrderId || !process.env.NEXT_PUBLIC_CONVEX_URL) {
+      return NextResponse.json(
+        { error: "Missing order reference" },
+        { status: 400 }
+      );
+    }
+
+    const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL);
+    const order = await convex.query(api.orders.getById, {
+      adminKey: adminKey(),
+      id: convexOrderId as Id<"orders">,
+    });
+
+    if (!order || order.status !== "pending_payment") {
+      return NextResponse.json(
+        { error: "Order is invalid or already processed" },
+        { status: 400 }
+      );
+    }
 
     const accessToken = await getPayPalAccessToken();
 
@@ -52,11 +84,11 @@ export async function POST(request: Request) {
         intent: "CAPTURE",
         purchase_units: [
           {
-            custom_id: convexOrderId || undefined,
-            description: itemTitle.slice(0, 125),
+            custom_id: String(order._id),
+            description: order.itemTitle.slice(0, 125),
             amount: {
               currency_code: "EUR",
-              value: Number(totalEur).toFixed(2),
+              value: order.totalEur.toFixed(2),
             },
           },
         ],
@@ -65,18 +97,19 @@ export async function POST(request: Request) {
 
     const data = await orderRes.json();
     if (!orderRes.ok) {
+      console.error("PayPal create-order error:", data);
       return NextResponse.json(
-        { error: "Failed to create PayPal order", details: data },
+        { error: "Failed to create PayPal order" },
         { status: orderRes.status }
       );
     }
 
     return NextResponse.json(data);
   } catch (err) {
+    console.error("PayPal order creation error:", err);
     return NextResponse.json(
-      { error: "PayPal order creation error", details: String(err) },
+      { error: "PayPal order creation error" },
       { status: 500 }
     );
   }
 }
-

@@ -4,6 +4,7 @@ import schema, {
   poemFields,
   offeringCategoryFields,
   giftCategoryFields,
+  siteDataValidator,
 } from "./schema";
 import { assertAdminKey } from "./adminGuard";
 
@@ -66,7 +67,7 @@ export const getGiftBySlug = query({
 
 export const getSiteData = query({
   args: {},
-  returns: v.any(),
+  returns: v.union(siteDataValidator, v.null()),
   handler: async (ctx) => {
     const row = await ctx.db
       .query("siteContent")
@@ -98,6 +99,13 @@ export const savePoems = mutation({
       });
     }
 
+    await ctx.db.insert("auditLogs", {
+      action: "cms_save_poems",
+      resourceType: "poems",
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
     return { count: args.items.length };
   },
 });
@@ -123,6 +131,13 @@ export const saveOfferings = mutation({
         order: typeof item.order === "number" ? item.order : i,
       });
     }
+
+    await ctx.db.insert("auditLogs", {
+      action: "cms_save_offerings",
+      resourceType: "offerings",
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
 
     return { count: args.items.length };
   },
@@ -150,6 +165,13 @@ export const saveGifts = mutation({
       });
     }
 
+    await ctx.db.insert("auditLogs", {
+      action: "cms_save_gifts",
+      resourceType: "gifts",
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
     return { count: args.items.length };
   },
 });
@@ -157,7 +179,7 @@ export const saveGifts = mutation({
 export const saveSiteData = mutation({
   args: {
     adminKey: v.string(),
-    data: v.any(),
+    data: siteDataValidator,
   },
   returns: v.object({ ok: v.boolean() }),
   handler: async (ctx, args) => {
@@ -181,6 +203,13 @@ export const saveSiteData = mutation({
       });
     }
 
+    await ctx.db.insert("auditLogs", {
+      action: "cms_save_site",
+      resourceType: "siteContent",
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
     return { ok: true };
   },
 });
@@ -191,7 +220,7 @@ export const seedAll = mutation({
     poems: v.array(v.object(poemFields)),
     offerings: v.array(v.object(offeringCategoryFields)),
     gifts: v.array(v.object(giftCategoryFields)),
-    site: v.any(),
+    site: siteDataValidator,
     overwrite: v.optional(v.boolean()),
   },
   returns: v.object({

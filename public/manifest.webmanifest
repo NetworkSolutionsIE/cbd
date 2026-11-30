@@ -1,0 +1,16 @@
+{
+  "name": "Clodagh Beresford Dunne Poet",
+  "short_name": "Clodagh Dunne",
+  "description": "Award-winning Irish poet & creative writing facilitator in Dungarvan, Co. Waterford.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ecebe9",
+  "theme_color": "#1a1918",
+  "icons": [
+    {
+      "src": "/artwork/bizop_icon.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

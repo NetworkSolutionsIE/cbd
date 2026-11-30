@@ -16,6 +16,8 @@ const submissionStatusValidator = v.union(
   v.literal("archived")
 );
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export const create = mutation({
   args: {
     name: v.string(),
@@ -25,11 +27,18 @@ export const create = mutation({
     subject: v.string(),
     offering: v.optional(v.string()),
     message: v.string(),
+    honeypot: v.optional(v.string()),
+    privacyNoticeVersion: v.optional(v.string()),
+    consentTimestamp: v.optional(v.string()),
   },
   returns: v.id("submissions"),
   handler: async (ctx, args) => {
+    if (args.honeypot && args.honeypot.trim().length > 0) {
+      throw new Error("Invalid submission.");
+    }
+
     const name = args.name.trim().slice(0, 200);
-    const email = args.email.trim().slice(0, 320);
+    const email = args.email.trim().toLowerCase().slice(0, 320);
     const phone = args.phone?.trim().slice(0, 60) || undefined;
     const category = args.category.trim().slice(0, 120) || "General Enquiry";
     const subject = args.subject.trim().slice(0, 250);
@@ -42,7 +51,44 @@ export const create = mutation({
       );
     }
 
-    const recipientEmail = "clodaghberesford@yahoo.com";
+    if (!EMAIL_REGEX.test(email)) {
+      throw new Error("Please enter a valid email address.");
+    }
+
+    // Convex-side rate limiting (max 5 submissions per 15 minutes per email)
+    const rateKey = `sub:${email}`;
+    const now = Date.now();
+    const windowMs = 15 * 60 * 1000;
+    const rateRow = await ctx.db
+      .query("rateLimits")
+      .withIndex("by_key", (q) => q.eq("key", rateKey))
+      .first();
+
+    if (rateRow) {
+      if (now - rateRow.windowStart < windowMs) {
+        if (rateRow.count >= 5) {
+          throw new Error(
+            "Too many enquiry submissions. Please wait a few minutes before sending another message."
+          );
+        }
+        await ctx.db.patch(rateRow._id, { count: rateRow.count + 1 });
+      } else {
+        await ctx.db.patch(rateRow._id, { windowStart: now, count: 1 });
+      }
+    } else {
+      await ctx.db.insert("rateLimits", {
+        key: rateKey,
+        windowStart: now,
+        count: 1,
+      });
+    }
+
+    const createdDate = new Date();
+    const retentionDate = new Date(createdDate);
+    retentionDate.setMonth(retentionDate.getMonth() + 24);
+
+    const recipientEmail =
+      process.env.NOTIFICATION_EMAIL || "clodaghberesford@yahoo.com";
 
     const id = await ctx.db.insert("submissions", {
       name,
@@ -55,7 +101,10 @@ export const create = mutation({
       recipientEmail,
       status: "new",
       emailSent: false,
-      createdAt: new Date().toISOString(),
+      createdAt: createdDate.toISOString(),
+      privacyNoticeVersion: args.privacyNoticeVersion,
+      consentTimestamp: args.consentTimestamp,
+      retentionExpiresAt: retentionDate.toISOString(),
     });
 
     await ctx.scheduler.runAfter(
@@ -99,6 +148,76 @@ export const list = query({
   },
 });
 
+export const findByEmail = query({
+  args: {
+    adminKey: v.string(),
+    email: v.string(),
+  },
+  returns: v.array(schema.doc("submissions")),
+  handler: async (ctx, args) => {
+    assertAdminKey(args.adminKey);
+    const normalized = args.email.trim().toLowerCase();
+    if (!normalized) return [];
+    return await ctx.db
+      .query("submissions")
+      .withIndex("by_email", (q) => q.eq("email", normalized))
+      .take(100);
+  },
+});
+
+export const eraseByEmail = mutation({
+  args: {
+    adminKey: v.string(),
+    email: v.string(),
+  },
+  returns: v.object({ deleted: v.number() }),
+  handler: async (ctx, args) => {
+    assertAdminKey(args.adminKey);
+    const normalized = args.email.trim().toLowerCase();
+    if (!normalized) return { deleted: 0 };
+    const matches = await ctx.db
+      .query("submissions")
+      .withIndex("by_email", (q) => q.eq("email", normalized))
+      .take(100);
+
+    for (const sub of matches) {
+      await ctx.db.delete(sub._id);
+    }
+
+    await ctx.db.insert("auditLogs", {
+      action: "dsar_erase_submissions",
+      resourceType: "submissions",
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
+    return { deleted: matches.length };
+  },
+});
+
+export const purgeExpired = internalMutation({
+  args: {},
+  returns: v.object({ purged: v.number() }),
+  handler: async (ctx) => {
+    const nowIso = new Date().toISOString();
+    const expired = await ctx.db
+      .query("submissions")
+      .withIndex("by_retentionExpiresAt", (q) =>
+        q.lt("retentionExpiresAt", nowIso)
+      )
+      .take(100);
+
+    let purged = 0;
+    for (const doc of expired) {
+      if (doc.status === "archived" && doc.retentionExpiresAt) {
+        await ctx.db.delete(doc._id);
+        purged++;
+      }
+    }
+    return { purged };
+  },
+});
+
 export const updateStatus = mutation({
   args: {
     adminKey: v.string(),
@@ -109,6 +228,15 @@ export const updateStatus = mutation({
   handler: async (ctx, args) => {
     assertAdminKey(args.adminKey);
     await ctx.db.patch(args.id, { status: args.status });
+
+    await ctx.db.insert("auditLogs", {
+      action: `submission_status_${args.status}`,
+      resourceType: "submissions",
+      resourceId: String(args.id),
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
     return { ok: true };
   },
 });
@@ -122,6 +250,15 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     assertAdminKey(args.adminKey);
     await ctx.db.delete(args.id);
+
+    await ctx.db.insert("auditLogs", {
+      action: "submission_delete",
+      resourceType: "submissions",
+      resourceId: String(args.id),
+      actor: "admin",
+      createdAt: new Date().toISOString(),
+    });
+
     return { ok: true };
   },
 });

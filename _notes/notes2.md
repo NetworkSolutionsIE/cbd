@@ -16,7 +16,7 @@ npm run dev
 If not already installed, please install the offical Microsoft Clarity, Google Analytics, and Convex MCP servers into this IDE and then enabled them.
 
 ## Create and Update API Keys ##
-{drive}:\users\{User}\.gemini\antigravity-ide\mcp_config.json eg.
+<USER_HOME>\.gemini\config\mcp_config.json eg.
 Convex
 Clarity
 GA4
@@ -28,7 +28,7 @@ Please copy all project relivent files and directories from the shared `.all/pro
 /plan Please convert any project-internal hardcoded absolute paths to clean relative links, while preserving valid cross-project links to the centralised the `.all/` directory.
 
 # <<< Add BizOp.ie Branding >>>
-/plan Please itegrate the icon at: '.all/public/artwork/bizop_icon.png' and text "BizOp.ie - Our Digital Transformation Agent." in the bottom metadata sub-bar of the footer while maintaining editorial balance without intruding on near by text or logos/badges and hyperlink this icon and text to https://bizop.ie
+/plan Please intergrate the icon at: '.all/public/artwork/bizop_icon.jpeg' and text "BizOp.ie - Our Digital Transformation Agent." in the bottom metadata sub-bar of the footer while maintaining editorial balance without intruding on near by text or logos/badges and hyperlink this icon and text to https://bizop.ie
 
 # <<< *Polish for Production >>>
 /plan Please conduct a comprehensive, in-depth review of the entire codebase to analyse opportunities for improving UI, UX, performance, accessibility, security, cybersecurity, and compliance alignment (including GDPR, EU AI Act, DORA, terms of use, copyright, data privacy, and data protection) with the objective of being production ready. Summarise your findings in an implementation plan and ask for confirmation before proceeding. Please store this polish_plan.md file in docs/implementation_plans/ for later review and implementation.

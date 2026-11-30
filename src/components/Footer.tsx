@@ -1,9 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { getSiteData } from "@/lib/content";
+import { getSiteData, getPoems } from "@/lib/content";
+import { CookieSettingsTrigger } from "@/components/ConsentBanner";
 
 export default function Footer() {
   const site = getSiteData();
+  const poemCount = getPoems().length;
 
   return (
     <footer className="relative mt-20 border-t border-stone-300/80 bg-[#e7e6eb]">
@@ -15,24 +17,36 @@ export default function Footer() {
             <h2 className="text-3xl tracking-tight text-stone-900 sm:text-4xl">
               {site.siteTitle}
             </h2>
-            <p className="mt-1 text-sm italic text-[#9a7b38]">{site.tagline}</p>
+            <p className="mt-1 text-sm italic text-[#785a1e]">{site.tagline}</p>
 
             <div className="mt-6">
-              <p className="text-xs text-stone-600 mb-3">Kindly supported by</p>
+              <p className="mb-3 text-xs text-stone-600">Kindly supported by</p>
               <div className="flex flex-wrap items-center gap-4">
                 <img
                   src="/images/site/ci-logo.png"
                   alt="Cultúr Éireann / Culture Ireland"
+                  width={120}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
                   className="h-10 w-auto object-contain"
                 />
                 <img
                   src="/images/site/arts-council-logo.png"
                   alt="The Arts Council / An Chomhairle Ealaíon"
+                  width={120}
+                  height={48}
+                  loading="lazy"
+                  decoding="async"
                   className="h-12 w-auto object-contain"
                 />
                 <img
                   src="/images/site/artlinks-logo.png"
                   alt="ArtLinks"
+                  width={100}
+                  height={36}
+                  loading="lazy"
+                  decoding="async"
                   className="h-9 w-auto rounded-xs bg-white px-2 py-1 object-contain shadow-2xs"
                 />
               </div>
@@ -47,7 +61,7 @@ export default function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-stone-700">
               <li>
                 <Link href="/poems" className="hover:text-stone-950 hover:underline">
-                  Published Poems (21)
+                  Published Poems ({poemCount})
                 </Link>
               </li>
               <li>
@@ -101,20 +115,37 @@ export default function Footer() {
                 Location: {site.location}
               </p>
               {process.env.NEXT_PUBLIC_STATIC_EXPORT !== "1" && (
-              <div className="pt-3">
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center rounded-sm border border-stone-400/70 bg-white/70 px-3 py-1 text-xs text-stone-700 transition hover:bg-white hover:text-stone-950"
-                >
-                  Manage Site Content (Admin Studio)
-                </Link>
-              </div>
+                <div className="pt-3">
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center rounded-sm border border-stone-400/70 bg-white/70 px-3 py-1 text-xs text-stone-700 transition hover:bg-white hover:text-stone-950"
+                  >
+                    Manage Site Content (Admin Studio)
+                  </Link>
+                </div>
               )}
             </div>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-stone-300/70 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+        {/* Legal & Compliance Links */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-stone-300/70 pt-6 text-xs text-stone-600 md:justify-start">
+          <Link href="/privacy-policy" className="hover:text-stone-950 hover:underline">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-stone-950 hover:underline">
+            Terms of Sale, Copyright &amp; AI Notice
+          </Link>
+          <Link href="/cookies" className="hover:text-stone-950 hover:underline">
+            Cookie Policy
+          </Link>
+          <Link href="/accessibility" className="hover:text-stone-950 hover:underline">
+            Accessibility
+          </Link>
+          <CookieSettingsTrigger />
+        </div>
+
+        <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t border-stone-300/50 pt-4 text-xs text-stone-600 md:flex-row">
           <p className="text-center md:text-left">
             &copy; {new Date().getFullYear()} Clodagh Beresford Dunne. All poems
             and texts copyright of the author.
@@ -124,12 +155,16 @@ export default function Footer() {
             href="https://bizop.ie"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-stone-600 hover:text-stone-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-stone-600 transition-colors hover:text-stone-950"
           >
             <img
-              src="/artwork/bizop_icon.png"
+              src="/artwork/bizop_icon.jpeg"
               alt="BizOp.ie"
-              className="h-4 w-4 object-contain"
+              width={16}
+              height={16}
+              loading="lazy"
+              decoding="async"
+              className="h-4 w-4 shrink-0 rounded-xs object-contain"
             />
             <span>BizOp.ie - Our Digital Transformation Agent.</span>
           </a>
@@ -142,4 +177,3 @@ export default function Footer() {
     </footer>
   );
 }
-
