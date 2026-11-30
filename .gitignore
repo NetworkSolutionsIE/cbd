@@ -36,6 +36,8 @@ _reference/
 # 4. Internal Documentation, Notes & Secrets Store
 docs/
 SECRETS.md
+**/SECRETS.md
+_notes/SECRETS.md
 notes.md
 *.notes
 *.todo
