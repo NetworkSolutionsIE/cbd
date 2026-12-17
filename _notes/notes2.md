@@ -9,7 +9,6 @@ npm update
 npx update
 npx convex update
 npm run build
-npm run build --dist
 npm run dev
 
 ## Build Out the Project Scaffolding ##
@@ -59,5 +58,5 @@ Please review this project's `.gitignore` file and ensure it is up to date, stri
 # <<< *SEO, GEO & Analytics Comprehensive Optimisation >>>
 /plan execute '.all/.prompts/seo_geo_analytics.md'
 
-
+npm run build --dist to create files to ftp to hosting server
 

@@ -16,6 +16,17 @@ export interface PreparedOrderDetails {
   paypalReceiverEmail: string;
 }
 
+export function sanitizePayPalItemName(text: string): string {
+  return text
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u20AC/g, "EUR ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 127);
+}
+
 export function prepareCatalogOrder(
   itemId: string,
   requestedQuantity: number,
@@ -61,18 +72,19 @@ export function buildPayPalCheckoutUrl(params: {
   receiptToken?: string;
 }): string {
   const url = new URL("https://www.paypal.com/cgi-bin/webscr");
+  const rawName = params.poemChoice
+    ? `${params.itemTitle} (${params.poemChoice})`
+    : params.itemTitle;
   url.searchParams.set("cmd", "_xclick");
   url.searchParams.set("business", params.paypalReceiverEmail);
-  url.searchParams.set(
-    "item_name",
-    params.poemChoice
-      ? `${params.itemTitle} (${params.poemChoice})`
-      : params.itemTitle
-  );
+  url.searchParams.set("item_name", sanitizePayPalItemName(rawName));
   url.searchParams.set("item_number", params.orderId);
   url.searchParams.set("amount", params.unitPriceEur.toFixed(2));
   url.searchParams.set("quantity", String(params.quantity));
   url.searchParams.set("currency_code", "EUR");
+  url.searchParams.set("charset", "utf-8");
+  url.searchParams.set("lc", "IE");
+  url.searchParams.set("rm", "1");
   url.searchParams.set("no_shipping", params.itemType === "course" ? "1" : "2");
   const successPath = params.staticRoutes
     ? "/checkout/success/"

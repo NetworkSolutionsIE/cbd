@@ -52,7 +52,8 @@ function CheckoutContent() {
   const poems = getPoems();
   const site = getSiteData();
 
-  const initialItemId = searchParams.get("item") || catalog[0]?.id || "";
+  const itemParam = searchParams.get("item");
+  const initialItemId = itemParam || catalog[0]?.id || "";
   const wasCancelled = searchParams.get("cancelled") === "1";
 
   const [selectedItemId, setSelectedItemId] = useState<string>(initialItemId);
@@ -87,6 +88,20 @@ function CheckoutContent() {
   const createConvexOrder = useMutation(api.orders.create);
 
   useEffect(() => {
+    if (itemParam && catalog.some((c) => c.id === itemParam)) {
+      setSelectedItemId(itemParam);
+    }
+  }, [itemParam]);
+
+  useEffect(() => {
+    if (wasCancelled) {
+      setErrorMsg(
+        "PayPal checkout was cancelled. You can review your details below and try again whenever you are ready."
+      );
+    }
+  }, [wasCancelled]);
+
+  useEffect(() => {
     const found = catalog.find((c) => c.id === selectedItemId);
     if (found) {
       setCustomUnitPrice(found.unitPriceEur);
@@ -94,7 +109,13 @@ function CheckoutContent() {
   }, [selectedItemId]);
 
   const effectiveUnitPrice = selectedItem?.allowCustomAmount
-    ? Math.max(25, Number(customUnitPrice) || 50)
+    ? Math.min(
+        2000,
+        Math.max(
+          selectedItem.unitPriceEur,
+          Number(customUnitPrice) || selectedItem.unitPriceEur
+        )
+      )
     : selectedItem?.unitPriceEur || 50;
 
   const totalEur =
@@ -479,17 +500,19 @@ function CheckoutContent() {
                 </div>
                 <div className="mt-3 flex items-center gap-2">
                   <span className="text-xs text-stone-600">
-                    Or enter custom amount (€):
+                    Or enter custom amount (€{selectedItem.unitPriceEur} – €2,000):
                   </span>
                   <input
                     id="checkout-custom-amount"
                     type="number"
-                    min={25}
+                    min={selectedItem.unitPriceEur}
                     max={2000}
                     step={5}
                     value={customUnitPrice}
                     onChange={(e) =>
-                      setCustomUnitPrice(Number(e.target.value) || 50)
+                      setCustomUnitPrice(
+                        Number(e.target.value) || selectedItem.unitPriceEur
+                      )
                     }
                     className="w-28 rounded-xs border border-stone-300 bg-white px-2.5 py-1 text-sm font-semibold text-stone-900"
                   />

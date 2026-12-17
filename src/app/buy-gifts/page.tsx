@@ -5,7 +5,7 @@ import { getGiftCategories } from "@/lib/content";
 import GiftItemCard from "@/components/GiftItemCard";
 
 export const metadata = {
-  title: "Buy & Gifts â€” Framed Signed Poems, Broadsides & Gift Tokens | Clodagh Beresford Dunne",
+  title: "Buy & Gifts — Framed Signed Poems, Broadsides & Gift Tokens",
   description:
     "Order framed signed limited edition poems, collector's signed broadsides, and redeemable gift tokens for courses, retreats, and consultations with Irish Poem of the Year winner Clodagh Beresford Dunne.",
 };
@@ -16,8 +16,8 @@ export default function BuyGiftsIndexPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
       <div className="mx-auto max-w-3xl text-center">
-        <div className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
-          <Gift className="h-4 w-4" />
+        <div className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
+          <Gift className="h-4 w-4" aria-hidden="true" />
           <span>Buy &amp; Gifts</span>
         </div>
         <h1 className="mt-2 text-5xl text-stone-950 sm:text-6xl">
@@ -47,7 +47,7 @@ export default function BuyGiftsIndexPage() {
           <section key={cat.id} className="space-y-8">
             <div className="flex flex-col items-start justify-between gap-4 border-b-2 border-stone-800 pb-4 sm:flex-row sm:items-end">
               <div>
-                <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+                <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
                   0{idx + 1} / Buy &amp; Gifts
                 </span>
                 <h2 className="mt-1 text-3xl font-semibold uppercase tracking-wide text-stone-950 sm:text-4xl">
@@ -59,10 +59,10 @@ export default function BuyGiftsIndexPage() {
               </div>
               <Link
                 href={`/buy-gifts/${cat.slug}`}
-                className="inline-flex shrink-0 items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-widest text-stone-900 hover:text-[#9a7b38]"
+                className="inline-flex shrink-0 items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-widest text-stone-900 hover:text-[#785a1e]"
               >
                 <span>View Category Page</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 

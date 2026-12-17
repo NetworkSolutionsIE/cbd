@@ -10,7 +10,7 @@
     "build:static": "node scripts/build-static.mjs"
   },
   "dependencies": {
-    "convex": "^1.49.0",
+    "convex": "^1.52.0",
     "lucide-react": "^0.475.0",
     "next": "^16.4.5",
     "react": "^19.3.1",
