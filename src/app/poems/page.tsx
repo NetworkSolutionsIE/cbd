@@ -5,7 +5,7 @@ import { getPoems } from "@/lib/content";
 export const metadata = {
   title: "Poems — Clodagh Beresford Dunne",
   description:
-    "Repository of 21 published poems by award-winning Irish poet Clodagh Beresford Dunne, including Irish Poem of the Year 'Seven Sugar Cubes', 'Ford Galaxy', 'Cordgrass', and 'One Hazard of a Messy Home'.",
+    "Repository of published poems by award-winning Irish poet Clodagh Beresford Dunne, including Irish Poem of the Year 'Seven Sugar Cubes', 'A True Babushka has a Bloody Heart', 'Ford Galaxy', 'Cordgrass', and 'One Hazard of a Messy Home'.",
 };
 
 export default function PoemsIndexPage() {
@@ -14,7 +14,7 @@ export default function PoemsIndexPage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-16 lg:px-10">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#9a7b38]">
+        <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
           Published Work Repository
         </span>
         <h1 className="mt-2 text-5xl text-stone-950 sm:text-6xl">Poems</h1>

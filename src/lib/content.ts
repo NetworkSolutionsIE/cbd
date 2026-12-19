@@ -16,6 +16,8 @@ export interface Poem {
   externalUrl: string;
   description: string;
   originalImage: string;
+  artworkImage?: string;
+  artworkAlt?: string;
 }
 
 export interface AdvertCard {

@@ -192,6 +192,21 @@ export default async function PoemDetailPage({
           ))}
         </div>
 
+        {/* Optional Accompanying Illustration */}
+        {poem.artworkImage && (
+          <div className="mt-10 flex justify-center">
+            <img
+              src={poem.artworkImage}
+              alt={poem.artworkAlt || `Illustration for ${poem.title}`}
+              width={976}
+              height={601}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full max-w-sm rounded-xs object-contain"
+            />
+          </div>
+        )}
+
         {/* Author Copyright & Publication Footer */}
         <div className="mt-14 border-t border-stone-200/80 pt-6 text-left text-[15px] leading-relaxed text-stone-800">
           <p>Clodagh Beresford Dunne &copy;</p>

@@ -36,6 +36,36 @@
     "originalImage": "/images/poems/seven-sugar-cubes.png"
   },
   {
+    "id": "a-true-babushka-has-a-bloody-heart",
+    "slug": "a-true-babushka-has-a-bloody-heart",
+    "title": "A True Babushka has a Bloody Heart",
+    "subtitle": "The Irish Times — Poem of the Week, 19th December 2026",
+    "featured": true,
+    "epigraph": "After “A Thousand Nesting Dolls” Exhibition,\nThe Museum of Russian Art, Minneapolis",
+    "layout": "standard",
+    "stanzas": [
+      [
+        "In the corner of the room, a nest of nativity dolls has the Bethlehem",
+        "nightscape as its outer shell, encapsulating the carpenter Joseph,",
+        "inside which is the Virgin Mary,",
+        "inside which are two shepherds, pallium-wrapped, lambs in arms,",
+        "inside which are Melchior, Caspar and Balthasar, gifts aglow and outstretched,",
+        "inside which is a single silver star,",
+        "inside which are the slats of a sycamore crib,",
+        "inside which is the tiny, swaddled Infant Jesus,",
+        "outside which is the revelation that an artificial world",
+        "has rendered us all a set of divisible hollow dolls,",
+        "outside which, layer by layer, we conceal an impenetrable core."
+      ]
+    ],
+    "publication": "This poem was first published as Poem of the Week in THE IRISH TIMES (Ticket), Saturday, 19th December 2026.",
+    "externalUrl": "https://www.irishtimes.com/culture/books/2026/12/19/poem-of-the-week-a-true-babushka-has-a-bloody-heart/",
+    "description": "Poem of the Week in The Irish Times (19 December 2026), inspired by “A Thousand Nesting Dolls” at the Museum of Russian Art, Minneapolis.",
+    "originalImage": "/images/poems/babushka_image2.png",
+    "artworkImage": "/images/poems/babushka_image2.png",
+    "artworkAlt": "Watercolour illustration of an opened wooden nativity babushka nesting doll"
+  },
+  {
     "id": "disciple",
     "slug": "disciple",
     "title": "Disciple",

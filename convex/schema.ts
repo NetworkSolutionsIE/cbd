@@ -14,6 +14,8 @@ export const poemFields = {
   externalUrl: v.string(),
   description: v.string(),
   originalImage: v.string(),
+  artworkImage: v.optional(v.string()),
+  artworkAlt: v.optional(v.string()),
   order: v.number(),
 };
 

@@ -195,6 +195,17 @@
   ],
   "newsEvents": [
     {
+      "id": "irish-times-babushka-dec-2026",
+      "date": "19th December 2026",
+      "category": "In the Press",
+      "title": "Poem of the Week in The Irish Times — “A True Babushka has a Bloody Heart”",
+      "location": "The Irish Times (Ticket)",
+      "summary": "Clodagh’s poem ‘A True Babushka has a Bloody Heart’, inspired by “A Thousand Nesting Dolls” at the Museum of Russian Art, Minneapolis, featured as Poem of the Week in The Irish Times on Saturday, 19 December 2026.",
+      "ctaText": "Read the Poem",
+      "ctaLink": "/poems/a-true-babushka-has-a-bloody-heart",
+      "image": "/images/poems/babushka_image2.png"
+    },
+    {
       "id": "irish-country-magazine-nov-2026",
       "date": "November 2026",
       "category": "In the Press",

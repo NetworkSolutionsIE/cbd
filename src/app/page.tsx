@@ -122,7 +122,14 @@ export default function HomePage() {
               and busy family life with my husband and our four children (aged
               21, 18, 15 and 15). We live in the beautiful harbour town of
               Dungarvan, Co. Waterford in the southeast of Ireland (where I was
-              born and raised).
+              born and raised).{" "}
+              <Link
+                href="/about"
+                className="ml-1 inline-flex items-center gap-1.5 align-middle rounded-full border border-stone-400 bg-white/80 px-4 py-1 not-italic font-sans text-xs font-bold uppercase tracking-widest text-stone-800 transition hover:border-stone-900 hover:bg-stone-900 hover:text-white"
+              >
+                <span>About</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+              </Link>
             </p>
           </div>
         </div>
@@ -144,54 +151,106 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* IN THE PRESS — IRISH COUNTRY MAGAZINE */}
+      {/* IN THE PRESS — THE IRISH TIMES & IRISH COUNTRY MAGAZINE */}
       <section className="mx-auto max-w-6xl px-6 pt-14 lg:px-10">
-        <div className="flex flex-col items-center gap-6 rounded-sm border border-stone-300/90 bg-white/95 p-6 shadow-sm sm:flex-row sm:p-8">
-          <a
-            href="/press/irish-country-magazine-nov-2026.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-36 shrink-0 overflow-hidden rounded-xs border border-stone-200 shadow-xs transition hover:opacity-90"
-          >
-            <img
-              src="/press/irish-country-magazine-nov-2026.jpg"
-              alt="Clodagh Beresford Dunne in Irish Country Magazine, November 2026"
-              width={144}
-              height={192}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full object-cover"
-            />
-          </a>
-          <div className="flex-1 text-center sm:text-left">
-            <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
-              In the Press • Irish Country Magazine (November 2026)
-            </span>
-            <h2 className="mt-1 text-2xl font-semibold text-stone-950 sm:text-3xl">
-              Featured in “Painter &amp; Poet”
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-700 sm:text-base">
-              Read the November 2026 <em>Irish Country Magazine</em> feature
-              profiling Clodagh Beresford Dunne alongside her poem{" "}
-              <em>“Chocolate Advent Calendar”</em> and upcoming{" "}
-              <em>Writing for Wellbeing</em> courses.
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
-              <a
-                href="/press/irish-country-magazine-nov-2026.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#9a7b38]"
-              >
-                <span>Read Article (PDF)</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </a>
-              <Link
-                href="/work-with-me/adult-courses-retreats#writing-for-wellbeing"
-                className="inline-flex items-center gap-2 rounded-full border border-stone-400 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-stone-800 transition hover:border-stone-900"
-              >
-                <span>Writing for Wellbeing (Spring 2027)</span>
-              </Link>
+        <div className="space-y-6">
+          <div className="flex flex-col items-center gap-6 rounded-sm border border-stone-300/90 bg-white/95 p-6 shadow-sm sm:flex-row sm:p-8">
+            <a
+              href="https://www.irishtimes.com/culture/books/2026/12/19/poem-of-the-week-a-true-babushka-has-a-bloody-heart/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-36 shrink-0 overflow-hidden rounded-xs border border-stone-200 bg-white shadow-xs transition hover:opacity-90 sm:w-44"
+            >
+              <img
+                src="/images/poems/babushka_image2.png"
+                alt="Illustration for A True Babushka has a Bloody Heart"
+                width={976}
+                height={601}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full object-contain"
+              />
+            </a>
+            <div className="flex-1 text-center sm:text-left">
+              <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
+                In the Press • The Irish Times Poem of the Week (19 December 2026)
+              </span>
+              <h2 className="mt-1 text-2xl font-semibold text-stone-950 sm:text-3xl">
+                “A True Babushka has a Bloody Heart”
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-stone-700 sm:text-base">
+                Read Clodagh Beresford Dunne’s Poem of the Week in{" "}
+                <em>The Irish Times</em> (Saturday, 19 December 2026), inspired
+                by <em>“A Thousand Nesting Dolls”</em> at the Museum of Russian
+                Art, Minneapolis.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
+                <a
+                  href="https://www.irishtimes.com/culture/books/2026/12/19/poem-of-the-week-a-true-babushka-has-a-bloody-heart/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#785a1e]"
+                >
+                  <span>Read on The Irish Times</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <Link
+                  href="/poems/a-true-babushka-has-a-bloody-heart"
+                  className="inline-flex items-center gap-2 rounded-full border border-stone-400 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-stone-800 transition hover:border-stone-900"
+                >
+                  <span>Read Poem Here</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center gap-6 rounded-sm border border-stone-300/90 bg-white/95 p-6 shadow-sm sm:flex-row sm:p-8">
+            <a
+              href="/press/irish-country-magazine-nov-2026.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-36 shrink-0 overflow-hidden rounded-xs border border-stone-200 shadow-xs transition hover:opacity-90"
+            >
+              <img
+                src="/press/irish-country-magazine-nov-2026.jpg"
+                alt="Clodagh Beresford Dunne in Irish Country Magazine, November 2026"
+                width={144}
+                height={192}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full object-cover"
+              />
+            </a>
+            <div className="flex-1 text-center sm:text-left">
+              <span className="font-sans text-xs font-bold uppercase tracking-widest text-[#785a1e]">
+                In the Press • Irish Country Magazine (November 2026)
+              </span>
+              <h2 className="mt-1 text-2xl font-semibold text-stone-950 sm:text-3xl">
+                Featured in “Painter &amp; Poet”
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-stone-700 sm:text-base">
+                Read the November 2026 <em>Irish Country Magazine</em> feature
+                profiling Clodagh Beresford Dunne alongside her poem{" "}
+                <em>“Chocolate Advent Calendar”</em> and upcoming{" "}
+                <em>Writing for Wellbeing</em> courses.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
+                <a
+                  href="/press/irish-country-magazine-nov-2026.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-stone-900 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#9a7b38]"
+                >
+                  <span>Read Article (PDF)</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <Link
+                  href="/work-with-me/adult-courses-retreats#writing-for-wellbeing"
+                  className="inline-flex items-center gap-2 rounded-full border border-stone-400 px-5 py-2 font-sans text-xs font-bold uppercase tracking-widest text-stone-800 transition hover:border-stone-900"
+                >
+                  <span>Writing for Wellbeing (Spring 2027)</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
